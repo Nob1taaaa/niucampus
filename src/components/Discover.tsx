@@ -7,11 +7,11 @@ import { supabase } from "@/integrations/supabase/client";
 import Art from "./Art";
 
 const features = [
-  {label:"Campus", title:"What’s on at NIU?", action:"Explore campus", art:"radar", to:"/campus", color:"#dbe7ff"},
-  {label:"Lunch", title:"Who’s up for lunch?", action:"Find a table", art:"food", to:"/campus?tab=food", color:"#ffda56"},
-  {label:"Travel", title:"Split the ride home.", action:"Find a ride", art:"ride", to:"/campus?tab=ride", color:"#b9ecce"},
-  {label:"Shop", title:"Buy less. Reuse more.", action:"Browse Bazaar", art:"marketplace", to:"/marketplace", color:"#ede3ff"},
-  {label:"Study", title:"One topic at a time.", action:"Plan a session", art:"planner", to:"/planner", color:"#c6dcff"},
+  {label:"Campus", title:"What’s on at NIU?", action:"Explore campus", art:"radar", to:"/campus"},
+  {label:"Lunch", title:"Who’s up for lunch?", action:"Find a table", art:"food", to:"/campus?tab=food"},
+  {label:"Travel", title:"Split the ride home.", action:"Find a ride", art:"ride", to:"/campus?tab=ride"},
+  {label:"Shop", title:"Buy less. Reuse more.", action:"Browse Bazaar", art:"marketplace", to:"/marketplace"},
+  {label:"Study", title:"One topic at a time.", action:"Plan a session", art:"planner", to:"/planner"},
 ];
 const shortcuts = [
   ["Rides","ride","/campus?tab=ride"],["Events","events","/events"],["Bazaar","marketplace","/marketplace"],["Study","materials","/materials"]
@@ -24,7 +24,7 @@ export function Spotlight() {
     <div className="choices highlights mb-2" aria-label="Highlights">
       {features.map((f,i)=><button key={f.label} data-section={f.art} aria-pressed={index===i} onClick={()=>setIndex(i)}>{f.label}</button>)}
     </div>
-    <Link data-section={item.art} key={item.art} to={item.to} style={{backgroundColor:item.color}} className="arrive flex items-center justify-between overflow-hidden rounded-[26px] p-4 text-black sm:px-10">
+    <Link data-section={item.art} key={item.art} to={item.to} className="spotlight arrive flex items-center justify-between overflow-hidden rounded-[26px] p-4 sm:px-10">
       <div className="w-[55%]">
         <h1 className="text-[clamp(1.6rem,7.6vw,3.85rem)] leading-[1.04]">{item.title}</h1>
         <span className="mt-5 inline-flex items-center gap-1 rounded-full bg-primary text-white px-3 py-3 text-sm font-extrabold shadow-sm sm:px-5">{item.action}<ArrowUpRight className="size-4"/></span>
