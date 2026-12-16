@@ -1,3 +1,5 @@
+import Art from "@/components/Art";
+import { stickerFor } from "@/lib/stickers";
 import { useState, useEffect } from "react";
 import { Trash2, CheckCircle, Package } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -75,6 +77,7 @@ const MyListings = ({ user, onRefresh }: Props) => {
     <div className="space-y-3">
       {listings.map(l => (
         <div key={l.id} className={`rounded-2xl border border-border/40 bg-card/70 backdrop-blur-sm p-3 sm:p-4 flex items-center gap-3 transition-all ${l.is_sold ? "opacity-60" : ""}`}>
+          <Art name={stickerFor(l.title,l.category)} className="w-10"/>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <h3 className="text-xs sm:text-sm font-semibold truncate">{l.title}</h3>

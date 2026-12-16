@@ -1,3 +1,5 @@
+import Art from "@/components/Art";
+import { stickerFor } from "@/lib/stickers";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -62,7 +64,7 @@ const PostCard = ({ post, userId, userChatPostIds = [], onClaim, onRemove, onVie
               ? "bg-gradient-to-br from-destructive/20 to-destructive/5 border border-destructive/20"
               : "bg-gradient-to-br from-primary/20 to-primary/5 border border-primary/20"
           }`}>
-            <span className="text-base">{post.is_resolved ? "🤝" : isLost ? "😟" : "😊"}</span>
+            <Art name={post.is_resolved ? "radar" : stickerFor(post.title,"lost-found")} className="w-10"/>
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-0.5">

@@ -105,7 +105,7 @@ const Auth = () => {
       <div className="w-full max-w-sm animate-fade-in">
         <div className="mb-5 flex items-center justify-between gap-2">
           <h1 className="text-3xl">Welcome to<br/>NIU Campus</h1>
-          <Art name="marketplace" className="w-28"/>
+          <Art name="lock" className="w-28"/>
         </div>
         <Card className="border-border bg-card shadow-sm rounded-2xl">
           <CardHeader className="pb-4 pt-6 text-center">

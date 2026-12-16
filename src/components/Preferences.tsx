@@ -1,3 +1,5 @@
+import StickerPicker from "./StickerPicker";
+import { getSticker } from "@/lib/stickers";
 import { useLayoutEffect, useState, useSyncExternalStore } from "react";
 import { SlidersHorizontal } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "./ui/dialog";
@@ -11,7 +13,7 @@ export const services = [
   ["Creators","creator","/campus?tab=creator"], ["Borrow","borrow","/campus?tab=borrow"],
   ["Lost items","lost-found","/lost-found"], ["Trivia","trivia","/trivia"], ["Ask AI","qa","/qa"]
 ];
-const initial = { theme:"Light", accent:"Blue", compact:false, calm:false, pins:services.slice(0,4).map(s=>s[1]) };
+const initial = { sticker:"backpack", theme:"Light", accent:"Blue", compact:false, calm:false, pins:services.slice(0,4).map(s=>s[1]) };
 const key = "niu:appearance:v4";
 const themes = ["Light","Dark","System"];
 const accents = ["Blue","Violet","By section"];
@@ -21,7 +23,7 @@ function read() {
     const v = JSON.parse(localStorage.getItem(key) || "null");
     if (themes.includes(v?.theme) && accents.includes(v.accent) && Array.isArray(v.pins)
       && v.pins.length===4 && new Set(v.pins).size===4 && v.pins.every((id:string)=>services.some(s=>s[1]===id))) {
-      return {theme:String(v.theme),accent:String(v.accent),compact:v.compact===true,calm:v.calm===true,pins:v.pins as string[]};
+      return {sticker:getSticker(v.sticker) ? String(v.sticker) : initial.sticker,theme:String(v.theme),accent:String(v.accent),compact:v.compact===true,calm:v.calm===true,pins:v.pins as string[]};
     }
   } catch { /* Storage may be unavailable in private browsing. */ }
   return initial;
@@ -74,6 +76,8 @@ export function Preferences({label}:{label?:string}) {
         <fieldset key={field}><legend className="font-bold">{title}</legend>
           <div className="choices flex-wrap">{options.map(option=><button key={option} aria-pressed={prefs[field]===option} onClick={()=>change({[field]:option})}>{option}</button>)}</div>
         </fieldset>)}
+      <StickerPicker label="Home sticker" value={prefs.sticker} onChange={sticker=>change({sticker,compact:false})}/>
+      {prefs.compact && <p className="text-xs text-muted-foreground">Choosing a sticker turns off compact mode.</p>}
       <fieldset><legend className="font-bold">Home shortcuts</legend>
         <p className="mb-2 text-sm text-muted-foreground">Choosing a pinned service swaps its position.</p>
         <div className="grid grid-cols-2 gap-2">{prefs.pins.map((id,i)=>

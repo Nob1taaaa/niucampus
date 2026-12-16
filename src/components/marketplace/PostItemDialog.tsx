@@ -1,3 +1,5 @@
+import Art from "@/components/Art";
+import { stickerFor } from "@/lib/stickers";
 import { useState, useRef } from "react";
 import { Camera, X } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -117,6 +119,10 @@ const PostItemDialog = ({ open, onOpenChange, user, onSuccess }: Props) => {
           </div>
           <div className="grid gap-2">
             <Label className="text-xs">Title *</Label>
+            {!photos.length && <div className="flex gap-3 items-center rounded-xl bg-muted px-3 py-1 text-xs">
+              <Art name={stickerFor(form.title,form.category)} className="w-14"/>
+              <span>Sticker preview · Add a photo to replace it.</span>
+            </div>}
             <Input placeholder="e.g. DSA Book by Cormen" value={form.title} onChange={e => setForm(p => ({ ...p, title: e.target.value }))} className="rounded-xl text-sm" />
           </div>
           <div className="grid grid-cols-2 gap-3">

@@ -21,9 +21,9 @@ export default function Account() {
       <PersonalDashboard user={user} />
       <TodayTasks key={user.id} userId={user.id} compact/>
       {[
-        ["My campus activity","radar","/campus?tab=mine"],
-        ["Saved items","crush","/marketplace?view=saved"],
-        ["My listings","marketplace","/marketplace?view=my"],
+        ["My campus activity","map","/campus?tab=mine"],
+        ["Saved items","saved","/marketplace?view=saved"],
+        ["My listings","store","/marketplace?view=my"],
         ["Bazaar chats","qa","/marketplace?view=chat"],
         ["Study circles","materials","/study-groups"],
         ["Study planner","planner","/planner"],

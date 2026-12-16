@@ -219,7 +219,7 @@ const MarketplacePage = () => {
 
   return (
     <main className="mx-auto max-w-5xl px-3 pb-24 pt-4 sm:px-4 md:px-6 md:pt-8">
-      <PageHeader icon="🏪" title="NIU Bazaar" subtitle="Buy, sell or give away items on campus.">
+      <PageHeader art={tab==="browse" ? selectedCategory || "marketplace" : tab==="chat" ? "qa" : "store"} icon="🏪" title="NIU Bazaar" subtitle="Buy, sell or give away items on campus.">
         <Button size="sm" className="h-8 rounded-full text-xs px-4" onClick={() => setIsPostOpen(true)}>
           <Plus className="h-3.5 w-3.5 mr-1" /> Sell Item
         </Button>

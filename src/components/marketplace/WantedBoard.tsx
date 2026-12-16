@@ -1,3 +1,5 @@
+import Art from "@/components/Art";
+import { stickerFor } from "@/lib/stickers";
 import { useState, useEffect } from "react";
 import { Plus, Megaphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -104,7 +106,7 @@ const WantedBoard = ({ user }: Props) => {
             <div key={post.id} className="rounded-2xl border border-border/40 bg-card/70 backdrop-blur-sm p-3 sm:p-4 space-y-2 transition-all hover:border-primary/25">
               <div className="flex items-start justify-between gap-2">
                 <div className="flex-1 min-w-0">
-                  <h3 className="text-xs sm:text-sm font-semibold">🔍 {post.title}</h3>
+                  <h3 className="text-xs sm:text-sm font-semibold"><Art name={stickerFor(post.title,"other")} className="w-10 mb-1"/>{post.title}</h3>
                   {post.description && <p className="text-[0.7rem] text-muted-foreground mt-1 line-clamp-2">{post.description}</p>}
                 </div>
                 {post.budget && (

@@ -1,3 +1,5 @@
+import Art from "@/components/Art";
+import { stickerFor } from "@/lib/stickers";
 import { useState, useEffect } from "react";
 import { CalendarDays, MapPin, ArrowRight, Search, Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -203,7 +205,8 @@ const EventsPage = () => {
               <div className={`h-1.5 ${past ? "bg-gradient-to-r from-muted-foreground/30 to-muted-foreground/10" : "bg-gradient-to-r from-primary via-primary/60 to-accent-foreground/40"}`} />
               <CardHeader className="pb-2">
                 <div className="flex items-start justify-between gap-3">
-                  <CardTitle className="text-base font-bold text-foreground leading-snug">{event.title}</CardTitle>
+                  <Art name={stickerFor(event.title,"events",event.category||"")} className="w-12"/>
+                  <CardTitle className="min-w-0 flex-1 break-words text-base font-bold text-foreground leading-snug">{event.title}</CardTitle>
                   <div className="flex flex-col items-end gap-1 shrink-0">
                     {past && (
                       <Badge variant="outline" className="border-muted text-muted-foreground text-[0.6rem] font-semibold">

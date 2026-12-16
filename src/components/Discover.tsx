@@ -1,3 +1,4 @@
+import { postSticker } from "@/lib/stickers";
 import { services, usePreferences } from "./Preferences";
 import { ranked, topics } from "@/lib/discovery";
 import { useState } from "react";
@@ -15,7 +16,7 @@ const features = [
   {label:"Study", title:"One topic at a time.", action:"Plan a session", art:"planner", to:"/planner"},
 ];
 export function Spotlight({name}:{name?:string}) {
-  const {pins}=usePreferences();
+  const {pins,sticker}=usePreferences();
   const shortcuts=pins.map(id=>services.find(s=>s[1]===id)!);
   const first=typeof name==="string" ? name.trim().split(/\s+/)[0] : "";
   const [index,setIndex] = useState(0);
@@ -29,7 +30,7 @@ export function Spotlight({name}:{name?:string}) {
         <h1 className="text-[clamp(1.6rem,7.6vw,3.85rem)] leading-[1.04]">{index===0 && first ? "Hey, "+first+"!" : item.title}</h1>
         <span className="mt-5 inline-flex items-center gap-1 rounded-full bg-primary text-white px-3 py-3 text-sm font-extrabold shadow-sm sm:px-5">{item.action}<ArrowUpRight className="size-4"/></span>
       </div>
-      <Art name={item.art} className="w-[46%] max-w-64 !mix-blend-multiply"/>
+      <Art name={index===0 ? sticker : item.art} className="w-[46%] max-w-64 !mix-blend-multiply"/>
     </Link>
     <nav aria-label="Shortcuts" className="my-3 grid grid-cols-4 gap-2">
       {shortcuts.map(([title,art,to])=><Link key={to} data-section={art} to={to} className="shortcut flex flex-col items-center rounded-2xl py-2 gap-1 text-sm font-bold">
@@ -71,7 +72,7 @@ export function Activity({userId,term}:{userId:string;term:string}) {
   const {data, isLoading,isError,refetch} = useQuery({
     queryKey:["discover",userId], refetchInterval:60000, gcTime:0,
     queryFn: async () => {
-      const {data,error} = await supabase.from("campus_posts").select("id,kind,title,location,created_at,expires_at")
+      const {data,error} = await supabase.from("campus_posts").select("id,kind,title,location,created_at,expires_at,payload")
         .eq("status","open").or("expires_at.is.null,expires_at.gt."+new Date().toISOString())
         .order("created_at",{ascending:false}).limit(150);
       if(error) throw error;
@@ -97,7 +98,7 @@ export function Activity({userId,term}:{userId:string;term:string}) {
     </>}
     {isLoading ? <p role="status">Checking for posts…</p> : isError ? <button onClick={()=>refetch()}>Couldn’t load posts. Retry</button> : matches?.length ? matches.map(p=>
       <Link key={p.id} onClick={()=>remember([p.kind,...recent].slice(0,12))} to={"/campus?tab="+p.kind+"&post="+p.id} className="flex items-center gap-3 border-b py-3">
-        <Art name={p.kind==="food"?"meal":p.kind} className="w-14"/>
+        <Art name={postSticker(p.kind,p.title,p.location||"",(p.payload as {sticker?:string})?.sticker||"")} className="w-14"/>
         <span className="min-w-0 flex-1"><strong className="block truncate">{p.title}</strong><span className="text-sm text-muted-foreground">{p.location || topics[p.kind]}{personal && !term && interests.includes(p.kind) && " · Your interest"}{personal && !term && !interests.includes(p.kind) && recent.includes(p.kind) && " · Recently explored"}</span></span><ChevronRight className="size-4"/>
       </Link>) : <p className="rounded-2xl bg-muted p-4 text-sm">{term?"No matching open posts.":"No open posts yet. "}{!term && <Link className="font-bold underline" to="/campus?tab=radar">Start a meetup</Link>}</p>}
   </section>;

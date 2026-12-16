@@ -1,3 +1,4 @@
+import Art from "@/components/Art";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -104,7 +105,7 @@ export default function ProfileEditor({ userId, initial, defaultName, onSaved }:
         <div className="grid grid-cols-2 gap-2">
           {LOOKING.map((l) => (
             <button key={l.id} onClick={() => set({ looking_for: l.id })} className={`rounded-2xl border p-3 text-left text-sm font-semibold ${p.looking_for === l.id ? "border-[hsl(var(--tone))] bg-[hsl(var(--tone)/0.1)]" : "border-border/60"}`}>
-              <span className="text-xl">{l.emoji}</span><br />{l.label}
+              <Art name={l.id==="friends"?"radar":l.id==="study"?"notes":l.id==="date"?"crush":"electronics"} className="w-14 mb-1"/>{l.label}
             </button>
           ))}
         </div>

@@ -1,3 +1,5 @@
+import Art from "@/components/Art";
+import { stickerFor } from "@/lib/stickers";
 import { useState } from "react";
 import { ArrowLeft, MessageCircle, CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -73,7 +75,7 @@ const ListingDetail = ({ listing, user, onBack, onChat, onRefresh }: Props) => {
             )}
           </div>
         ) : (
-          <div className="aspect-[16/10] bg-muted/20 flex items-center justify-center text-5xl opacity-30">📦</div>
+          <div className="aspect-[16/10] bg-muted/20 flex items-center justify-center "><Art name={stickerFor(listing.title,listing.category || "other")} className="h-4/5"/></div>
         )}
 
         <div className="p-4 sm:p-6 space-y-4">

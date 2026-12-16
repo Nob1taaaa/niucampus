@@ -1,3 +1,5 @@
+import StickerPicker from "@/components/StickerPicker";
+import { postSticker } from "@/lib/stickers";
 import { campusInput, campusLabel, campusTime, timedMatches } from "@/lib/matching";
 import Art from "@/components/Art";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -207,13 +209,13 @@ const left = (p: any) => {
 const initials = (n: string) => n.split(" ").map((x) => x[0]).slice(0, 2).join("").toUpperCase();
 
 const Chip = ({ on, onClick, children, k }: { on: boolean; onClick: () => void; children: React.ReactNode; k: Kind }) => (
-  <button type="button" onClick={onClick}
+  <button type="button" aria-pressed={on} onClick={onClick}
     className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition active:scale-95 ${on ? `${MODES[k].bg} text-primary-foreground border-transparent shadow-sm` : "bg-background/70 border-border/60 hover:border-foreground/30"}`}>
     {children}
   </button>
 );
 
-const emptyDraft = () => ({ starts: campusInput(Date.now()+30*60000), pick: "", spot: "", when: "Right now", who: "Anyone", size: 2, from: "NIU Campus", to: "Pari Chowk", seats: 3, fare: "", price: "", mode: "offer", platform: "Instagram", handle: "", reward: "", urgency: "Right now", note: "", title: "" });
+const emptyDraft = () => ({ sticker:"", starts: campusInput(Date.now()+30*60000), pick: "", spot: "", when: "Right now", who: "Anyone", size: 2, from: "NIU Campus", to: "Pari Chowk", seats: 3, fare: "", price: "", mode: "offer", platform: "Instagram", handle: "", reward: "", urgency: "Right now", note: "", title: "" });
 
 const CampusHub = () => {
   const navigate = useNavigate();
@@ -304,7 +306,7 @@ const CampusHub = () => {
 
   const build = () => {
     const k = composeKind;
-    const p: any = {};
+    const p: any = d.sticker ? {sticker:d.sticker} : {};
     let title = d.title.trim(), location = "";
     if (k === "radar") { if (!d.pick && !title) return null; title ||= d.pick; location = d.spot; p.when = d.when; }
     if (k === "food") { if (!d.spot) return null; title ||= `Lunch at ${d.spot}`; location = d.spot; Object.assign(p, { when: d.when, who: d.who, size: d.size }); }
@@ -428,7 +430,7 @@ const CampusHub = () => {
         <div className="section-cover flex items-center justify-between">
           <div><h1 className="text-4xl">{tab==="ride"?"Ride share":"Food Buddy"}</h1>
             <p className="mt-2 text-sm text-muted-foreground">{tab==="ride"?"Find someone going your way.":"Pick a spot and meet over a meal."}</p></div>
-          <Art name={tab==="ride"?"ride":"meal"} className="w-[40%] max-w-48"/>
+          <Art name={postSticker(tab,tab==="ride"?origin+" "+destination:"",sub)} className="w-[40%] max-w-48"/>
         </div>
         {tab==="ride" ? <div className="my-2 flex items-center gap-2 rounded-2xl border bg-card px-4 py-1">
           <div className="min-w-0 flex-1">
@@ -494,7 +496,7 @@ const CampusHub = () => {
             <article data-section={p.kind} key={p.id} className={`relative overflow-hidden rounded-3xl border border-border/50 bg-card/80 backdrop-blur-xl p-4 sm:p-5 shadow-sm`}>
               <div className={`absolute inset-x-0 top-0 h-1 ${m.bg}`} />
               <div className="flex items-center gap-3">
-                <div className={`h-10 w-10 shrink-0 rounded-2xl ${m.soft} ${m.text} grid place-items-center text-sm font-bold`}>{initials(author)}</div>
+                <Art name={postSticker(p.kind,p.title,p.location||"",pl.sticker)} className="w-12"/>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold truncate">{mine ? "You" : author}</p>
                   <p className="text-[0.7rem] text-muted-foreground">{ago(p.created_at)}</p>
@@ -632,6 +634,8 @@ const CampusHub = () => {
                 {d.fare && <p className={`text-sm font-bold ${Mode.text}`}>≈ ₹{Math.ceil(Number(d.fare) / (d.seats + 1))} per person</p>}
               </>)}
 
+              <StickerPicker label="Post sticker" value={d.sticker} onChange={sticker=>set({sticker})}
+                automatic={postSticker(composeKind,d.title.trim()|| (composeKind==="ride"?d.from+" "+d.to:d.pick),d.spot)}/>
               <Textarea rows={2} maxLength={400} placeholder="Add a note (optional)" value={d.note} onChange={(e) => set({ note: e.target.value })} />
               <Button onClick={submit} disabled={busy} className={`w-full h-12 rounded-2xl text-base font-bold ${Mode.bg} text-primary-foreground hover:opacity-90`}>
                 {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Publish {Mode.label}

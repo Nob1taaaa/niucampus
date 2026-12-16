@@ -1,5 +1,5 @@
 import Art from "@/components/Art";
-const art: Record<string,string> = {books:"materials",electronics:"creator",room:"lock",clothes:"marketplace",sports:"trivia",free:"crush",other:"borrow"};
+
 interface Category {
   id: string;
   label: string;
@@ -24,8 +24,8 @@ const CategoryGrid = ({ categories, selected, onSelect }: Props) => (
             : "border-border/40 bg-card/60 hover:border-primary/30 hover:bg-primary/5"
         }`}
       >
-        <Art name={art[cat.id]} className="w-12" />
-        <span className="text-xs break-words font-medium leading-tight text-foreground">
+        <Art name={cat.id} className="w-12" />
+        <span className="text-[11px] [overflow-wrap:anywhere] sm:text-xs font-medium leading-tight text-foreground">
           {cat.label.replace(cat.emoji + " ", "")}
         </span>
       </button>

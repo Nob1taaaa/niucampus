@@ -1,3 +1,4 @@
+import { stickerFor } from "@/lib/stickers";
 import Art from "@/components/Art";
 import { Badge } from "@/components/ui/badge";
 import type { Listing } from "@/pages/Marketplace";
@@ -20,7 +21,7 @@ const ListingCard = ({ listing, onClick }: Props) => {
         {firstImage ? (
           <img src={firstImage} alt={listing.title} className="h-full w-full object-cover transition-transform group-hover:scale-105" loading="lazy" />
         ) : (
-          <Art name={listing.category === "books" ? "materials" : "marketplace"} className="mx-auto h-full"/>
+          <Art name={stickerFor(listing.title,listing.category || "other")} className="mx-auto h-full"/>
         )}
         {/* Badges */}
         <div className="absolute top-1.5 left-1.5 flex flex-wrap gap-1">
