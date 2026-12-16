@@ -81,11 +81,11 @@ const StudyPlannerPage = () => {
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session); setIsLoading(false);
-      if (!session) { toast({ title: "Login required", description: "Please sign in to use the Study Planner." }); navigate("/auth"); }
+      if (!session) { toast({ title: "Login required", description: "Please sign in to use the Study Planner." }); navigate("/auth?next=planner", {replace:true}); }
     });
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session); setIsLoading(false);
-      if (!session) navigate("/auth");
+      if (!session) navigate("/auth?next=planner", {replace:true});
     });
     return () => subscription.unsubscribe();
   }, [navigate, toast]);
@@ -154,7 +154,7 @@ const StudyPlannerPage = () => {
 
   return (
     <main className="mx-auto max-w-5xl px-3 pb-24 pt-4 sm:px-4 md:px-6 md:pt-8">
-      <PageHeader icon="🎯" title="Study & Placement Planner" subtitle="Answer a few questions and let the AI mentor design a realistic weekly plan for your semester and placements.">
+      <PageHeader icon="🎯" title="Study planner" subtitle="Answer a few questions and let the AI mentor design a realistic weekly plan for your semester and placements.">
         <Badge variant="outline" className="border-primary/20 bg-primary/5 text-[0.7rem] text-primary">
           <Sparkles className="mr-1 h-3 w-3" /> AI powered
         </Badge>

@@ -59,12 +59,12 @@ const LostFoundPage = () => {
   useEffect(() => {
     const init = async () => {
       const { data: { session } } = await supabase.auth.getSession();
-      if (!session) { navigate("/auth"); return; }
+      if (!session) { navigate("/auth?next=lost-found", {replace:true}); return; }
       setUser(session.user);
     };
     init();
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!session) navigate("/auth"); else setUser(session.user);
+      if (!session) navigate("/auth?next=lost-found", {replace:true}); else setUser(session.user);
     });
     return () => subscription.unsubscribe();
   }, [navigate]);

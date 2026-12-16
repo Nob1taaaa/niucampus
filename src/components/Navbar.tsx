@@ -1,14 +1,16 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { LogOut, Home, CalendarDays, ShoppingBag, HelpCircle, BookOpen, MapPin, FileText } from "lucide-react";
+import { UserRound, LogOut, Home, CalendarDays, ShoppingBag, HelpCircle, BookOpen, MapPin, FileText } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { User } from "@supabase/supabase-js";
-import logoImage from "@/assets/logo.png";
+
 import NotificationBell from "./NotificationBell";
 
 // Prefetch page chunks on hover for instant navigation
 const prefetchMap: Record<string, () => void> = {
+  "/campus": () => import("@/pages/CampusHub"),
+  "/you": () => import("@/pages/Account"),
   "/": () => import("@/pages/Index"),
   "/events": () => import("@/pages/Events"),
   "/lost-found": () => import("@/pages/LostFound"),
@@ -21,11 +23,12 @@ const prefetchMap: Record<string, () => void> = {
 const navLinks = [
   { path: "/", label: "Home", icon: Home },
   { path: "/events", label: "Events", icon: CalendarDays },
-  { path: "/lost-found", label: "Lost & Found", icon: MapPin },
-  { path: "/marketplace", label: "Market", icon: ShoppingBag },
+  { path: "/campus", label: "Campus", icon: MapPin },
+  { path: "/marketplace", label: "Bazaar", icon: ShoppingBag },
   { path: "/qa", label: "Q&A", icon: HelpCircle },
   { path: "/planner", label: "Planner", icon: BookOpen },
-  { path: "/materials", label: "Materials", icon: FileText },
+  { path: "/materials", label: "Study", icon: FileText },
+  { path: "/you", label: "You", icon: UserRound },
 ];
 
 const Navbar = () => {
@@ -56,28 +59,11 @@ const Navbar = () => {
   return (
     <header className="sticky top-0 z-30 border-b border-border/40 bg-background/70 backdrop-blur-2xl supports-[backdrop-filter]:bg-background/60">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-        {/* Logo */}
-        <div
-          className="flex items-center gap-2.5 cursor-pointer group"
-          onClick={() => navigate("/")}
-        >
-          <div className="relative">
-            <img
-              src={logoImage}
-              alt="NIU Connect Logo"
-              className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl object-contain bg-card p-0.5 shadow-sm ring-1 ring-border/50 group-hover:ring-primary/30 transition-all"
-            />
-          </div>
-          <div className="hidden sm:block">
-            <span className="text-sm font-bold tracking-tight">NIU Connect</span>
-            <p className="hidden text-[0.65rem] text-muted-foreground md:block">
-              Your Smart Campus
-            </p>
-          </div>
-        </div>
-
+        <button onClick={() => navigate("/")} className="flex shrink-0 items-center gap-2 text-lg font-black tracking-tight">
+          <span className="grid size-8 -skew-x-12 place-items-center rounded-lg bg-primary text-xl text-white">N</span> NIU Campus
+        </button>
         {/* Desktop nav links */}
-        <nav className="hidden md:flex items-center gap-0.5">
+        <nav className="hidden lg:flex items-center gap-0.5">
           {navLinks.map((link) => {
             const Icon = link.icon;
             const active = isActive(link.path);

@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { User } from "@supabase/supabase-js";
 import PageHeader from "@/components/PageHeader";
 import PostItemDialog from "@/components/marketplace/PostItemDialog";
+import { Heart } from "lucide-react";
 import ListingCard from "@/components/marketplace/ListingCard";
 import ListingDetail from "@/components/marketplace/ListingDetail";
 import MyListings from "@/components/marketplace/MyListings";
@@ -54,17 +55,20 @@ const MarketplacePage = () => {
   const [isPostOpen, setIsPostOpen] = useState(false);
   const [selectedListing, setSelectedListing] = useState<Listing | null>(null);
   const [activeChatListingId, setActiveChatListingId] = useState<string | null>(null);
-  const [tab, setTab] = useState("browse");
+  const [tab, setTab] = useState(() => {
+    const view = new URLSearchParams(window.location.search).get("view");
+    return view === "my" || view === "chat" ? view : "browse";
+  });
 
   useEffect(() => {
     const init = async () => {
       const { data: { session } } = await supabase.auth.getSession();
-      if (!session) { navigate("/auth"); return; }
+      if (!session) { navigate("/auth?next=marketplace", {replace:true}); return; }
       setUser(session.user);
     };
     init();
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!session) navigate("/auth"); else setUser(session.user);
+      if (!session) navigate("/auth?next=marketplace", {replace:true}); else setUser(session.user);
     });
     return () => subscription.unsubscribe();
   }, [navigate]);
@@ -139,7 +143,25 @@ const MarketplacePage = () => {
     return () => window.removeEventListener("popstate", handlePopState);
   }, [selectedListing, activeChatListingId, tab]);
 
+  const [savedOnly, setSavedOnly] = useState(() => new URLSearchParams(window.location.search).get("view") === "saved");
+  const [saved, setSaved] = useState<string[]>([]);
+  const storageKey = user && "niu:saved:" + user.id;
+  useEffect(() => {
+    if (!storageKey) return setSaved([]);
+    try {
+      const ids = JSON.parse(localStorage.getItem(storageKey) || "[]");
+      setSaved(Array.isArray(ids) ? ids.filter(id => typeof id === "string") : []);
+    } catch { setSaved([]); }
+  }, [storageKey]);
+  const toggleSaved = (id: string) => {
+    if (!storageKey) return;
+    const next = saved.includes(id) ? saved.filter(item => item !== id) : [...saved, id];
+    setSaved(next);
+    try { localStorage.setItem(storageKey, JSON.stringify(next)); }
+    catch { toast({title:"Changes will only last until you leave this page."}); }
+  };
   const filtered = listings.filter(l => {
+    if (savedOnly && !saved.includes(l.id)) return false;
     if (selectedCategory && selectedCategory !== "all") {
       if (selectedCategory === "free") { if (!l.is_free) return false; }
       else if (l.category !== selectedCategory) return false;
@@ -186,7 +208,7 @@ const MarketplacePage = () => {
 
   return (
     <main className="mx-auto max-w-5xl px-3 pb-24 pt-4 sm:px-4 md:px-6 md:pt-8">
-      <PageHeader icon="🏪" title="Campus Market" subtitle="Buy, sell, or give away items within NIU campus. Safe, quick, student-only.">
+      <PageHeader icon="🏪" title="NIU Bazaar" subtitle="Buy, sell or give away items on campus.">
         <Button size="sm" className="h-8 rounded-full text-xs px-4" onClick={() => setIsPostOpen(true)}>
           <Plus className="h-3.5 w-3.5 mr-1" /> Sell Item
         </Button>
@@ -209,6 +231,10 @@ const MarketplacePage = () => {
         </TabsList>
 
         <TabsContent value="browse" className="space-y-4 mt-0">
+          <button className="flex items-center gap-2 py-2 text-sm font-semibold" aria-pressed={savedOnly} onClick={() => setSavedOnly(!savedOnly)}>
+            <Heart className={savedOnly ? "size-5 fill-primary text-primary" : "size-5"}/>
+            {savedOnly ? "Show all listings" : "Saved on this device"}
+          </button>
           <CategoryGrid
             categories={CATEGORIES}
             selected={selectedCategory}
@@ -245,12 +271,18 @@ const MarketplacePage = () => {
                 <ShoppingBag className="h-6 w-6 text-primary/50" />
               </div>
               <p className="text-sm font-medium">No items found</p>
-              <p className="text-xs text-muted-foreground mt-1">Be the first to post something!</p>
+              <p className="text-xs text-muted-foreground mt-1">{savedOnly ? "Tap a heart to save an available item." : "Try another category or list an item."}</p>
             </div>
           ) : (
             <div className="grid gap-3 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
               {filtered.map(listing => (
-                <ListingCard key={listing.id} listing={listing} onClick={() => setSelectedListing(listing)} />
+                <div key={listing.id} className="relative grid">
+                  <ListingCard listing={listing} onClick={() => setSelectedListing(listing)} />
+                  <button aria-label={"Save " + listing.title} aria-pressed={saved.includes(listing.id)} onClick={() => toggleSaved(listing.id)}
+                    className="absolute right-1 top-1 grid size-10 place-items-center rounded-full bg-background shadow-sm">
+                    <Heart className={saved.includes(listing.id) ? "size-5 fill-primary text-primary" : "size-5"}/>
+                  </button>
+                </div>
               ))}
             </div>
           )}

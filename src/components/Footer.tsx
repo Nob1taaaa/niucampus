@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { CalendarDays, Users, HelpCircle, BookOpen, MapPin, Heart, Sparkles, ArrowUpRight } from "lucide-react";
-import logoImage from "@/assets/logo.png";
+
 import FeedbackButton from "./FeedbackButton";
 
 const Footer = () => {
@@ -22,9 +22,9 @@ const Footer = () => {
           {/* Brand */}
           <div className="space-y-4">
             <div className="flex items-center gap-3">
-              <img src={logoImage} alt="Logo" className="h-9 w-9 rounded-xl bg-card p-0.5 shadow-sm ring-1 ring-border/50 object-contain" />
+              <span className="rounded-lg bg-primary px-2 text-xl font-black italic text-white">N</span>
               <div>
-                <p className="text-sm font-bold tracking-tight">NIU Connect</p>
+                <p className="text-sm font-bold tracking-tight">NIU Campus</p>
                 <p className="text-[0.65rem] text-muted-foreground">Your Smart Campus</p>
               </div>
             </div>
@@ -78,10 +78,10 @@ const Footer = () => {
           <FeedbackButton variant="footer" />
           <div className="flex flex-col items-center gap-2">
             <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              Made with <Heart className="h-3 w-3 text-destructive fill-destructive animate-pulse" /> for NIU Connect
+              Made with <Heart className="h-3 w-3 text-destructive fill-destructive animate-pulse" /> for NIU Campus
             </p>
             <p className="text-[0.6rem] text-muted-foreground/50">
-              © {new Date().getFullYear()} NIU Connect. All rights reserved.
+              © {new Date().getFullYear()} NIU Campus. All rights reserved.
             </p>
           </div>
         </div>

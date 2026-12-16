@@ -145,7 +145,7 @@ const QAPage = () => {
     <main className="mx-auto max-w-5xl px-3 pb-24 pt-4 sm:px-4 md:px-6 md:pt-8">
       <PageHeader
         icon="❓"
-        title="Anonymous Q&A"
+        title="Campus AI"
         subtitle="Ask anything about academics, careers, or campus life. Type or use voice input — the AI gives concise, student-friendly answers."
       />
 

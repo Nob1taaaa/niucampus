@@ -1,3 +1,4 @@
+import Art from "@/components/Art";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -9,10 +10,14 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { useToast } from "@/hooks/use-toast";
 import { Separator } from "@/components/ui/separator";
 import { ArrowLeft } from "lucide-react";
-import logoImage from "@/assets/logo.png";
+
 
 const Auth = () => {
   const navigate = useNavigate();
+  const modeParam = new URLSearchParams(window.location.search).get("mode");
+  const next = new URLSearchParams(window.location.search).get("next");
+  const destination = next && ["you","events","lost-found","marketplace","crush","study-groups","materials","planner"].includes(next)
+    ? "/" + next : modeParam && ["ride","radar","creator","food","gig","borrow","all"].includes(modeParam) ? "/campus?tab=" + modeParam : "/";
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
@@ -23,21 +28,21 @@ const Auth = () => {
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session) navigate("/");
+      if (session) navigate(destination, { replace: true });
     });
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (session) navigate("/");
+      if (session) navigate(destination, { replace: true });
     });
 
     return () => subscription.unsubscribe();
-  }, [navigate]);
+  }, [navigate, destination]);
 
   const handleGoogleSignIn = async () => {
     setGoogleLoading(true);
     try {
       const { error } = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: window.location.origin,
+        redirect_uri: window.location.origin + destination,
       });
       if (error) throw error;
     } catch (error: any) {
@@ -97,15 +102,10 @@ const Auth = () => {
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-background">
       <div className="w-full max-w-sm animate-fade-in">
-        {/* Logo */}
-        <div className="mb-8 flex flex-col items-center gap-3 text-center">
-          <img src={logoImage} alt="NIU Connect" className="h-14 w-14 rounded-2xl object-contain" />
-          <div>
-            <h1 className="text-xl font-bold tracking-tight text-foreground">NIU Connect</h1>
-            <p className="mt-1 text-sm text-muted-foreground">Your Smart Campus</p>
-          </div>
+        <div className="mb-5 flex items-center justify-between gap-2">
+          <h1 className="text-3xl">Welcome to<br/>NIU Campus</h1>
+          <Art name="marketplace" className="w-28"/>
         </div>
-
         <Card className="border-border bg-card shadow-sm rounded-2xl">
           <CardHeader className="pb-4 pt-6 text-center">
             <CardTitle className="text-lg font-semibold">

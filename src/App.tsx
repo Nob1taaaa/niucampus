@@ -6,8 +6,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Layout from "./components/Layout";
 import ScrollToTop from "./components/ScrollToTop";
-import BackToHome from "./components/BackToHome";
 import RouteMeta from "./components/RouteMeta";
+const Account = lazy(() => import("./pages/Account"));
+const Groups = lazy(() => import("./pages/StudyGroups"));
 
 // Lazy-load pages for faster initial load
 const Index = lazy(() => import("./pages/Index"));
@@ -50,13 +51,15 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <ScrollToTop />
-        <BackToHome />
+
         <RouteMeta />
         <Suspense fallback={<PageLoader />}>
           <Routes>
+            <Route path="/you" element={<Layout><Account /></Layout>} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/" element={<Layout><Index /></Layout>} />
+            <Route path="/study-groups" element={<Layout><Groups /></Layout>} />
             <Route path="/events" element={<Layout><EventsPage /></Layout>} />
             <Route path="/lost-found" element={<Layout><LostFoundPage /></Layout>} />
             <Route path="/marketplace" element={<Layout><MarketplacePage /></Layout>} />

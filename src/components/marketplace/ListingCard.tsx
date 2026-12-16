@@ -1,3 +1,4 @@
+import Art from "@/components/Art";
 import { Badge } from "@/components/ui/badge";
 import type { Listing } from "@/pages/Marketplace";
 
@@ -19,18 +20,18 @@ const ListingCard = ({ listing, onClick }: Props) => {
         {firstImage ? (
           <img src={firstImage} alt={listing.title} className="h-full w-full object-cover transition-transform group-hover:scale-105" loading="lazy" />
         ) : (
-          <div className="flex h-full items-center justify-center text-3xl opacity-40">📦</div>
+          <Art name={listing.category === "books" ? "materials" : "marketplace"} className="mx-auto h-full"/>
         )}
         {/* Badges */}
         <div className="absolute top-1.5 left-1.5 flex flex-wrap gap-1">
           {listing.is_urgent && (
             <Badge className="bg-destructive/90 text-destructive-foreground text-[0.55rem] px-1.5 py-0 border-0">
-              🔥 Urgent
+              Urgent
             </Badge>
           )}
           {listing.is_free && (
             <Badge className="bg-primary/90 text-primary-foreground text-[0.55rem] px-1.5 py-0 border-0">
-              🎁 FREE
+              Free
             </Badge>
           )}
         </div>
@@ -38,11 +39,11 @@ const ListingCard = ({ listing, onClick }: Props) => {
 
       {/* Info */}
       <div className="p-2.5 space-y-1">
-        <h3 className="text-xs font-semibold truncate text-foreground">{listing.title}</h3>
-        <p className="text-sm font-bold text-primary">
+        <h3 className="text-sm font-bold truncate text-foreground">{listing.title}</h3>
+        <p className="text-lg font-extrabold">
           {listing.is_free ? "Free" : `₹${listing.price}`}
         </p>
-        <p className="text-[0.6rem] text-muted-foreground truncate">
+        <p className="text-xs text-muted-foreground truncate">
           {listing.seller?.full_name || "NIU Student"} · {new Date(listing.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
         </p>
       </div>

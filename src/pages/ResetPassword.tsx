@@ -1,3 +1,4 @@
+import Art from "@/components/Art";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -55,10 +56,9 @@ const ResetPassword = () => {
         <Card className="border-primary/15 bg-card/80 backdrop-blur-xl shadow-lg rounded-2xl overflow-hidden">
           <div className="h-1 bg-gradient-to-r from-primary via-accent-foreground to-primary" />
           <CardHeader className="text-center pb-4 pt-5">
-            <div className="mx-auto mb-2 h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
-              <KeyRound className="h-5 w-5 text-primary" />
-            </div>
-            <CardTitle className="text-lg font-semibold">Set New Password</CardTitle>
+
+            <Art name="lock" className="mx-auto mb-3 w-28" />
+        <CardTitle className="text-lg font-semibold">Set New Password</CardTitle>
             <CardDescription className="text-xs">
               {ready ? "Enter your new password below." : "Loading recovery session..."}
             </CardDescription>

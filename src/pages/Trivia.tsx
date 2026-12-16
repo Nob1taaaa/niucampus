@@ -1,3 +1,4 @@
+import Art from "@/components/Art";
 import { useMemo, useState } from "react";
 import { Flame, Trophy, CheckCircle2, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -62,6 +63,7 @@ const Trivia = () => {
   return (
     <main className="mx-auto max-w-2xl px-3 pb-24 pt-4 sm:px-4 md:pt-8">
       <header className="mb-5">
+        <Art name="trivia" className="mx-auto mb-3 w-28" />
         <p className="text-xs font-semibold uppercase tracking-widest text-primary">Daily Trivia</p>
         <h1 className="font-serif text-3xl sm:text-4xl font-extrabold">5 questions. Every day.</h1>
       </header>

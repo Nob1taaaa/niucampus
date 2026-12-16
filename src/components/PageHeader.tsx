@@ -1,3 +1,5 @@
+import Art from "@/components/Art";
+import { useLocation } from "react-router-dom";
 import { ReactNode } from "react";
 
 interface PageHeaderProps {
@@ -7,28 +9,17 @@ interface PageHeaderProps {
   children?: ReactNode;
 }
 
-const PageHeader = ({ icon, title, subtitle, children }: PageHeaderProps) => {
-  return (
-    <section className="relative mb-5 overflow-hidden rounded-3xl border border-border/60 bg-card/80 p-4 shadow-lg backdrop-blur-2xl sm:mb-7 sm:p-6 md:p-8">
-      <div className="pointer-events-none absolute -left-20 -top-20 h-56 w-56 rounded-full bg-primary/15 blur-[80px]" />
-      <div className="pointer-events-none absolute -right-16 -bottom-20 h-48 w-48 rounded-full bg-[hsl(var(--mode-food)/0.12)] blur-[70px]" />
-
-      <div className="relative flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div className="flex items-start gap-3 sm:gap-4">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-primary/12 text-2xl sm:h-14 sm:w-14 sm:text-3xl">
-            {icon}
-          </span>
-          <div className="min-w-0 space-y-1">
-            <h1 className="font-serif text-2xl font-extrabold leading-tight tracking-tight text-foreground sm:text-3xl md:text-4xl">
-              {title}
-            </h1>
-            <p className="max-w-xl text-xs leading-relaxed text-muted-foreground line-clamp-2 sm:text-sm">{subtitle}</p>
-          </div>
-        </div>
-        {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
+const PageHeader = ({ title, subtitle, children }: PageHeaderProps) => {
+  const path = useLocation().pathname.slice(1);
+  return <section className="mb-5">
+    <div className="flex items-center justify-between gap-3">
+      <div>
+        <h1 className="text-3xl leading-tight sm:text-5xl">{title}</h1>
+        <p className="mt-2 max-w-lg text-sm text-muted-foreground">{subtitle}</p>
       </div>
-    </section>
-  );
+      <Art name={path} className="w-24 sm:w-36" />
+    </div>
+    {children && <div className="mt-3 flex flex-wrap items-center gap-2">{children}</div>}
+  </section>;
 };
-
 export default PageHeader;

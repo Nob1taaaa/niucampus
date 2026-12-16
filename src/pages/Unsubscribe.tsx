@@ -1,3 +1,4 @@
+import Art from "@/components/Art";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -58,7 +59,8 @@ const UnsubscribePage = () => {
       <Card className="w-full max-w-sm rounded-2xl border-primary/10 shadow-lg">
         <CardContent className="flex flex-col items-center gap-4 p-8 text-center">
           {c.icon}
-          <h1 className="text-xl font-bold text-foreground">{c.title}</h1>
+          <Art name="crush" className="mx-auto mb-3 w-28" />
+        <h1 className="text-xl font-bold text-foreground">{c.title}</h1>
           <p className="text-sm text-muted-foreground">{c.desc}</p>
           {status === "valid" && (
             <Button onClick={handleUnsubscribe} disabled={processing} className="mt-2 rounded-xl">

@@ -38,12 +38,12 @@ const EventsPage = () => {
   useEffect(() => {
     const init = async () => {
       const { data: { session } } = await supabase.auth.getSession();
-      if (!session) { navigate("/auth"); return; }
+      if (!session) { navigate("/auth?next=events", {replace:true}); return; }
       setUser(session.user);
     };
     init();
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!session) navigate("/auth");
+      if (!session) navigate("/auth?next=events", {replace:true});
       else setUser(session.user);
     });
     return () => subscription.unsubscribe();

@@ -1,3 +1,4 @@
+import Art from "./Art";
 import { useState, useEffect, useCallback } from "react";
 import { Bell, CheckCheck, Trash2, ExternalLink } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -23,11 +24,11 @@ interface Notification {
 }
 
 const typeIcons: Record<string, string> = {
-  claim: "🙋",
-  post: "📦",
-  match: "🔗",
-  reunion: "🎉",
-  general: "🔔",
+  claim: "lost-found",
+  post: "marketplace",
+  match: "radar",
+  reunion: "events",
+  general: "qa",
 };
 
 const NotificationBell = ({ userId }: { userId: string }) => {
@@ -128,14 +129,14 @@ const NotificationBell = ({ userId }: { userId: string }) => {
         </button>
       </PopoverTrigger>
       <PopoverContent
-        className="w-80 sm:w-96 p-0 rounded-2xl border-primary/10 shadow-xl"
+        className="w-80 max-w-[94vw] sm:w-96 p-0 rounded-2xl border-primary/10 shadow-xl"
         align="end"
         sideOffset={8}
       >
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-border/50">
           <h3 className="text-sm font-bold flex items-center gap-2">
-            🔔 Notifications
+            qa Notifications
             {unreadCount > 0 && (
               <Badge className="text-[0.6rem] h-5 bg-destructive/10 text-destructive border-0">
                 {unreadCount} new
@@ -188,7 +189,7 @@ const NotificationBell = ({ userId }: { userId: string }) => {
                   }`}
                 >
                   <span className="text-lg shrink-0 mt-0.5">
-                    {typeIcons[notif.type] || "🔔"}
+                    <Art name={typeIcons[notif.type] || "qa"} className="w-11"/>
                   </span>
                   <div className="flex-1 min-w-0">
                     <p

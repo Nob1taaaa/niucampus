@@ -36,12 +36,12 @@ const StudyGroupsPage = () => {
   useEffect(() => {
     const init = async () => {
       const { data: { session } } = await supabase.auth.getSession();
-      if (!session) { navigate("/auth"); return; }
+      if (!session) { navigate("/auth?next=study-groups", {replace:true}); return; }
       setUser(session.user);
     };
     init();
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!session) navigate("/auth"); else setUser(session.user);
+      if (!session) navigate("/auth?next=study-groups", {replace:true}); else setUser(session.user);
     });
     return () => subscription.unsubscribe();
   }, [navigate]);
@@ -160,7 +160,7 @@ const StudyGroupsPage = () => {
 
   return (
     <main className="mx-auto max-w-5xl px-3 pb-24 pt-4 sm:px-4 md:px-6 md:pt-8">
-      <PageHeader icon="👥" title="Study Groups" subtitle="Join or create focused groups for DSA, DBMS, CN, OS and more.">
+      <PageHeader icon="👥" title="Study circles" subtitle="Join or create focused groups for DSA, DBMS, CN, OS and more.">
         <Button size="sm" className="h-8 rounded-full text-xs px-4" onClick={() => setIsCreateOpen(true)}>
           <Plus className="h-3.5 w-3.5 mr-1" /> Create group
         </Button>

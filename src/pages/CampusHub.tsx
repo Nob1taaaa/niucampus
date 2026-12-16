@@ -1,3 +1,4 @@
+import Art from "@/components/Art";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import confetti from "canvas-confetti";
@@ -226,32 +227,17 @@ const ModeTools = ({ k, posts, sub, setSub, sort, setSort, quick }: { k: Kind; p
 const ModeHero = ({ k, count, onPost, onBack }: { k: Kind; count: number; onPost: () => void; onBack: () => void }) => {
   const m = MODES[k]; const info = MODE_INFO[k];
   return (
-    <section className={`relative overflow-hidden rounded-[2rem] border ${m.border} ${m.soft} p-5 sm:p-8`}>
-      <div className={`pointer-events-none absolute -top-16 -right-16 h-56 w-56 rounded-full ${m.bg} opacity-20 blur-3xl`} />
-      <span className="pointer-events-none absolute -right-4 -bottom-8 text-[9rem] leading-none opacity-15 select-none">{m.emoji}</span>
-      <div className="relative">
-        <button onClick={onBack} className="text-xs font-semibold text-muted-foreground hover:text-foreground">← All live modes</button>
-        <div className="mt-3 flex items-center gap-3">
-          <span className={`grid h-14 w-14 place-items-center rounded-2xl ${m.bg} text-3xl shadow-lg`}>{m.emoji}</span>
-          <div>
-            <p className={`text-xs font-bold uppercase tracking-widest ${m.text}`}>{m.label}</p>
-            <p className="text-xs text-muted-foreground"><span className="font-bold text-foreground">{count}</span> {info.stat}</p>
-          </div>
+    <section>
+      <button onClick={onBack} className="mb-3 text-sm font-semibold text-muted-foreground">← All campus activities</button>
+      <div className="flex items-center justify-between gap-2">
+        <div>
+          <h1 className="text-3xl sm:text-5xl">{m.label}</h1>
+          <p className="my-2 text-sm text-muted-foreground">{m.tag} · {count} {info.stat}</p>
+          <Button onClick={onPost}><Plus />Post in {m.label}</Button>
         </div>
-        <h1 className="mt-4 font-serif text-3xl sm:text-5xl font-bold leading-tight">{info.title}<br /><span className={`italic ${m.text}`}>{info.accent}</span></h1>
-        <ol className="mt-5 grid gap-2 sm:grid-cols-3">
-          {info.steps.map(([e, s], i) => (
-            <li key={s} className="flex items-center gap-3 rounded-2xl border border-border/50 bg-background/70 p-3 backdrop-blur">
-              <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full ${m.bg} text-xs font-bold text-primary-foreground`}>{i + 1}</span>
-              <span className="text-sm"><span className="mr-1">{e}</span>{s}</span>
-            </li>
-          ))}
-        </ol>
-        <div className="mt-5 flex flex-wrap items-center gap-3">
-          <Button onClick={onPost} className={`h-11 rounded-2xl px-6 font-semibold ${m.bg} text-primary-foreground hover:opacity-90`}><Plus className="mr-1 h-4 w-4" />Post in {m.label}</Button>
-          <p className="text-xs text-muted-foreground">🛡️ {info.tip}</p>
-        </div>
+        <Art name={k === "food" ? "meal" : k} className="w-[35%] max-w-48"/>
       </div>
+      <p className="mt-3 rounded-xl bg-muted p-3 text-sm">{info.tip}</p>
     </section>
   );
 };
@@ -410,12 +396,25 @@ const CampusHub = () => {
 
   if (authReady && !userId) {
     return (
-      <div className="mx-auto max-w-xl px-4 py-14 text-center">
-        <div className="grid grid-cols-3 gap-3 mb-8">{KINDS.map((k) => <div key={k} className={`rounded-3xl ${MODES[k].soft} p-5 text-3xl`}>{MODES[k].emoji}</div>)}</div>
-        <h1 className="font-serif text-4xl font-bold">Campus Hub</h1>
-        <p className="mt-3 text-muted-foreground">Hangouts, food buddies, borrow SOS, gigs, creator collabs and ride shares — only for NIU students.</p>
-        <Button className="mt-6 rounded-2xl h-12 px-8" onClick={() => navigate("/auth")}>Sign in to join</Button>
-      </div>
+      <main className="mx-auto max-w-lg px-5 py-8 text-center">
+        {isKind(tab) ? <>
+          <Art name={tab === "food" ? "meal" : tab} className="mx-auto mb-4 w-44"/>
+          <h1 className="text-4xl">{MODES[tab].label}</h1>
+          <p className="my-3 text-muted-foreground">{MODES[tab].tag}</p>
+          <ol className="mt-6 text-left">{MODE_INFO[tab].steps.map(([,step], i) =>
+            <li key={step} className="flex items-center gap-4 border-b py-4 font-semibold">
+              <span className="grid size-8 place-items-center rounded-full bg-muted">{i+1}</span>{step}
+            </li>)}</ol>
+        </> : <>
+          <h1 className="text-4xl">Campus</h1>
+          <div className="my-6 grid grid-cols-2 gap-3">{KINDS.map(k =>
+            <button key={k} onClick={() => setParams({ tab:k })} className="rounded-2xl border p-3 font-bold">
+              <Art name={k} className="mx-auto mb-2 w-20"/>{MODES[k].label}
+            </button>)}</div>
+        </>}
+        <Button className="mt-6 w-full rounded-full" onClick={() => navigate(isKind(tab) ? "/auth?mode=" + tab : "/auth?mode=all")}>Sign in to join</Button>
+        {isKind(tab) && <button className="mt-4 p-2 text-sm font-bold" onClick={() => setParams({tab:"all"})}>All campus activities</button>}
+      </main>
     );
   }
 
@@ -427,15 +426,15 @@ const CampusHub = () => {
         <ModeHero k={tab} count={counts[tab]} onPost={() => openCompose(tab)} onBack={() => setParams({ tab: "all" })} />
       ) : (<>
       <section className="relative overflow-hidden rounded-[2rem] border border-border/50 bg-card/70 backdrop-blur-xl p-6 sm:p-8">
-        <div className="pointer-events-none absolute -top-20 -right-10 h-56 w-56 rounded-full bg-mode-food/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 left-10 h-56 w-56 rounded-full bg-mode-radar/20 blur-3xl" />
+        <div className="pointer-events-none absolute -top-20 -right-10 h-56 w-56 rounded-full bg-amber-300/20 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 left-10 h-56 w-56 rounded-full bg-transparent blur-3xl" />
         <div className="relative flex flex-col sm:flex-row sm:items-end justify-between gap-5">
           <div>
             <span className="inline-flex items-center gap-2 rounded-full bg-background/70 border border-border/50 px-3 py-1 text-xs font-semibold">
               <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" /><span className="relative inline-flex h-2 w-2 rounded-full bg-primary" /></span>
-              NIU is live
+              Campus Hub
             </span>
-            <h1 className="mt-3 font-serif text-4xl sm:text-5xl font-bold leading-tight">What's happening<br /><span className="italic text-primary">on campus</span> right now</h1>
+            <h1 className="mt-3 font-serif text-4xl sm:text-5xl font-bold leading-tight">Happening now</h1>
           </div>
           <div className="flex gap-3">
             <div className="rounded-2xl bg-background/70 border border-border/50 px-4 py-3 text-center"><p className="font-serif text-3xl font-bold">{posts.length}</p><p className="text-[0.65rem] uppercase tracking-wider text-muted-foreground">live pings</p></div>
@@ -449,9 +448,9 @@ const CampusHub = () => {
           const m = MODES[k];
           return (
             <button key={k} onClick={() => setParams({ tab: k })}
-              className={`group relative overflow-hidden text-left rounded-3xl border ${m.border} ${m.soft} p-4 sm:p-5 transition hover:-translate-y-0.5 active:scale-[0.98]`}>
+              className={`group relative overflow-hidden text-left rounded-3xl border bg-card p-4 sm:p-5 transition hover:-translate-y-0.5 active:scale-[0.98]`}>
               <div className="flex items-start justify-between">
-                <span className="text-3xl sm:text-4xl transition group-hover:scale-110">{m.emoji}</span>
+                <Art name={k} className="w-20"/>
                 {counts[k] > 0 && <span className={`rounded-full ${m.bg} text-primary-foreground px-2 py-0.5 text-[0.65rem] font-bold`}>{counts[k]} live</span>}
               </div>
               <p className="mt-3 font-serif text-lg sm:text-xl font-bold">{m.label}</p>
@@ -469,12 +468,12 @@ const CampusHub = () => {
       )}
 
       {/* Filters */}
-      <section className="sticky top-14 z-20 mt-6 -mx-4 px-4 py-2 bg-background/80 backdrop-blur-xl">
+      <section className="sticky top-14 z-20 mt-6 -mx-3 px-3 py-2 bg-background/80 backdrop-blur-xl">
         <div className="flex gap-2 overflow-x-auto no-scrollbar">
           {(["all", ...KINDS, "mine"] as const).map((t) => (
             <button key={t} onClick={() => setParams({ tab: t })}
               className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${tab === t ? "bg-foreground text-background border-foreground" : "bg-card/60 border-border/50"}`}>
-              {t === "all" ? "✨ All" : t === "mine" ? "🙋 My activity" : `${MODES[t].emoji} ${MODES[t].label}`}
+              {t === "all" ? "All" : t === "mine" ? "My activity" : `${MODES[t].label}`}
             </button>
           ))}
         </div>

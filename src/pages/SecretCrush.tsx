@@ -1,3 +1,4 @@
+import Art from "@/components/Art";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -48,10 +49,11 @@ const SecretCrush = () => {
   if (!userId) {
     return (
       <div className="mx-auto max-w-xl px-4 py-16 text-center">
-        <Heart className="mx-auto h-12 w-12 fill-[hsl(var(--mode-borrow))] text-[hsl(var(--mode-borrow))]" />
-        <h1 className="mt-3 font-serif text-3xl font-bold">Crush @ NIU</h1>
+
+        <Art name="crush" className="mx-auto mb-3 w-28" />
+        <h1 className="mt-3 font-serif text-3xl font-bold">Secret Crush</h1>
         <p className="mt-2 text-muted-foreground">Make a profile, swipe, match and chat — only with verified NIU students.</p>
-        <Button className="mt-6 rounded-2xl" onClick={() => navigate("/auth")}>Sign in to start</Button>
+        <Button className="mt-6 rounded-2xl" onClick={() => navigate("/auth?next=crush", {replace:true})}>Sign in to start</Button>
       </div>
     );
   }
@@ -66,7 +68,7 @@ const SecretCrush = () => {
   const needsProfile = !me && (tab === "discover" || tab === "matches");
 
   return (
-    <div className="mx-auto max-w-2xl px-3 pb-24 pt-4 sm:px-4 md:pt-8" style={{ ["--tone" as any]: "var(--mode-borrow)" }}>
+    <div className="mx-auto max-w-2xl px-3 pb-24 pt-4 sm:px-4 md:pt-8" style={{ ["--tone" as any]: "var(--primary)" }}>
       <header className="mb-4 flex items-center justify-between">
         <div>
           <h1 className="font-serif text-2xl font-extrabold sm:text-3xl">Crush <span className="text-[hsl(var(--tone))]">@ NIU</span></h1>
@@ -114,7 +116,7 @@ const SecretCrush = () => {
       <Dialog open={!!match} onOpenChange={(v) => !v && setMatch(null)}>
         <DialogContent className="max-w-sm rounded-3xl text-center">
           <DialogTitle className="sr-only">It's a match</DialogTitle>
-          <p className="font-serif text-4xl font-extrabold text-[hsl(var(--mode-borrow))]">It's a match!</p>
+          <p className="font-serif text-4xl font-extrabold text-[hsl(var(--primary))]">It's a match!</p>
           <p className="text-sm text-muted-foreground">You and {match?.display_name} liked each other 💘</p>
           <div className="mx-auto my-4 flex -space-x-4">
             {[me, match].map((p, i) => p && (
@@ -123,7 +125,7 @@ const SecretCrush = () => {
               </div>
             ))}
           </div>
-          <Button className="h-12 rounded-2xl bg-[hsl(var(--mode-borrow))] text-primary-foreground hover:opacity-90" onClick={() => { setOpenChat(match); setMatch(null); setTab("matches"); }}>Send a message</Button>
+          <Button className="h-12 rounded-2xl bg-[hsl(var(--primary))] text-primary-foreground hover:opacity-90" onClick={() => { setOpenChat(match); setMatch(null); setTab("matches"); }}>Send a message</Button>
           <Button variant="ghost" className="rounded-2xl" onClick={() => setMatch(null)}>Keep swiping</Button>
         </DialogContent>
       </Dialog>
