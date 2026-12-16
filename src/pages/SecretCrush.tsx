@@ -52,8 +52,8 @@ const SecretCrush = () => {
       <div className="mx-auto max-w-xl px-4 py-16 text-center">
 
         <Art name="crush" className="mx-auto mb-3 w-28" />
-        <h1 className="mt-3 font-serif text-3xl font-bold">Secret Crush</h1>
-        <p className="mt-2 text-muted-foreground">Make a profile, swipe, match and chat — only with verified NIU students.</p>
+        <h1 className="mt-3 font-serif text-3xl font-bold">Friends &amp; Secret Crush</h1>
+        <p className="mt-2 text-muted-foreground">Sign in to create your profile and choose New friends, Study buddy or Something cute.</p>
         <Button className="mt-6 rounded-2xl" onClick={() => navigate("/auth?next=crush", {replace:true})}>Sign in to start</Button>
       </div>
     );
@@ -73,8 +73,8 @@ const SecretCrush = () => {
     <div className="mx-auto max-w-2xl px-3 pb-24 pt-4 sm:px-4 md:pt-8" style={{ ["--tone" as any]: "var(--primary)" }}>
       <header className="mb-4 flex items-center justify-between">
         <div>
-          <h1 className="font-serif text-2xl font-extrabold sm:text-3xl">Crush <span className="text-[hsl(var(--tone))]">@ NIU</span></h1>
-          <p className="text-xs text-muted-foreground">Verified students only · you're always in control</p>
+          <h1 className="font-serif text-2xl font-extrabold sm:text-3xl">Friends &amp; Secret Crush</h1>
+          <p className="text-xs text-muted-foreground">Choose New friends or Study buddy under Profile → Looking for.</p>
         </div>
         {likes !== null && likes > 0 && (
           <div className="flex items-center gap-1.5 rounded-full bg-[hsl(var(--tone)/0.12)] px-3 py-1.5 text-xs font-bold text-[hsl(var(--tone))]">

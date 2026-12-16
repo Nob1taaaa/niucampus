@@ -49,7 +49,7 @@ const groups: { title: string; subtitle: string; tiles: Tile[] }[] = [
     title: "Just for fun",
     subtitle: "Your daily dose of campus",
     tiles: [
-      { title: "Secret Crush", desc: "Revealed only if mutual", to: "/crush" },
+      { title: "Secret Crush", desc: "Friendship, study buddies & mutual crushes", to: "/crush" },
       { title: "Daily Trivia", desc: "Play, streak, win", to: "/trivia" },
     ],
   },
@@ -93,6 +93,11 @@ const Index = () => {
         {!matches.length && <p role="status" className="mt-5">No matching shortcuts. Try “ride” or “notes”.</p>}
       </section> : <>
         <Spotlight/>
+        <Link to="/crush" data-section="crush" className="section-link mb-5 flex items-center gap-3 rounded-2xl px-4 py-2">
+          <Art name="crush" className="w-12"/>
+          <span className="flex-1"><strong className="block">Friends &amp; Secret Crush</strong><span className="text-sm">Meet friends or find a study buddy</span></span>
+          <span aria-hidden="true" className="text-xl">→</span>
+        </Link>
         {user && <Activity key={user.id} userId={user.id} term=""/>}
         <section className="mb-8">
           <h2 className="mb-2 text-2xl">Explore NIU</h2>

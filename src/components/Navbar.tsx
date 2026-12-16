@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { UserRound, LogOut, Home, CalendarDays, ShoppingBag, HelpCircle, BookOpen, MapPin, FileText } from "lucide-react";
+import { UserRound, LogOut, Home, CalendarDays, ShoppingBag, HelpCircle, BookOpen, MapPin, FileText, UsersRound } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { User } from "@supabase/supabase-js";
 
@@ -10,6 +10,7 @@ import NotificationBell from "./NotificationBell";
 // Prefetch page chunks on hover for instant navigation
 const prefetchMap: Record<string, () => void> = {
   "/campus": () => import("@/pages/CampusHub"),
+  "/crush": () => import("@/pages/SecretCrush"),
   "/you": () => import("@/pages/Account"),
   "/": () => import("@/pages/Index"),
   "/events": () => import("@/pages/Events"),
@@ -28,6 +29,7 @@ const navLinks = [
   { path: "/qa", label: "Q&A", icon: HelpCircle },
   { path: "/planner", label: "Planner", icon: BookOpen },
   { path: "/materials", label: "Study", icon: FileText },
+  { path: "/crush", label: "Connect", icon: UsersRound },
   { path: "/you", label: "You", icon: UserRound },
 ];
 
@@ -72,7 +74,7 @@ const Navbar = () => {
                 key={link.path}
                 onClick={() => navigate(link.path)}
                 onMouseEnter={() => prefetchMap[link.path]?.()}
-                className={`relative inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium transition-all duration-200 ${
+                className={`relative inline-flex items-center gap-1.5 rounded-xl px-1.5 xl:px-3 py-2 text-xs font-medium transition-all duration-200 ${
                   active
                     ? "text-primary bg-primary/10"
                     : "text-muted-foreground hover:text-foreground hover:bg-muted/30"
