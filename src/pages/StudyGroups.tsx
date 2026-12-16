@@ -124,7 +124,12 @@ const StudyGroupsPage = () => {
     toast({ title: "Group deleted" });
   };
 
+  const [query,setQuery] = useState("");
+  const [filter,setFilter] = useState("All groups");
   const filteredGroups = groups.filter((g) => {
+    if (filter==="Joined" && !joinedGroups.has(g.id) && g.creator_id!==user?.id) return false;
+    if (filter==="Open seats" && (memberCounts[g.id]||0)>=(g.max_members||10)) return false;
+    if (![g.title,g.subject,g.schedule].join(" ").toLowerCase().includes(query.trim().toLowerCase())) return false;
     if (tab === "all") return true;
     if (tab === "dsa") return g.subject.toLowerCase().includes("dsa");
     if (tab === "dbms") return g.subject.toLowerCase().includes("dbms");
@@ -166,7 +171,8 @@ const StudyGroupsPage = () => {
         </Button>
       </PageHeader>
 
-      {/* Tabs */}
+      <Input type="search" placeholder="Search subjects or meeting times" aria-label="Search study circles" value={query} onChange={e=>setQuery(e.target.value)}/>
+      <div className="choices my-2">{["All groups","Joined","Open seats"].map(v=><button key={v} aria-pressed={filter===v} onClick={()=>setFilter(v)}>{v}</button>)}</div>
       <section className="mb-6 flex flex-col gap-3 rounded-2xl border border-primary/12 bg-card/60 backdrop-blur-sm p-3 text-xs md:flex-row md:items-center md:justify-between md:p-4">
         <div className="flex flex-wrap items-center gap-2">
           <Tab id="all" label="All" />
@@ -188,8 +194,8 @@ const StudyGroupsPage = () => {
               <div className="mx-auto h-14 w-14 rounded-2xl bg-primary/8 border border-primary/15 flex items-center justify-center mb-3">
                 <Users className="h-6 w-6 text-primary/50" />
               </div>
-              <p className="text-sm font-medium text-foreground">No study groups yet</p>
-              <p className="text-xs text-muted-foreground mt-1">Create the first one!</p>
+              <p className="text-sm font-medium text-foreground">No matching circles</p>
+              <p className="text-xs text-muted-foreground mt-1">Try a different subject or create a circle.</p>
             </CardContent>
           </Card>
         ) : (

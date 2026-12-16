@@ -115,8 +115,9 @@ const QAPage = () => {
 
     const { data, error } = await supabase.functions.invoke<{ assistantMessage: string; remainingToday?: number; dailyLimit?: boolean }>("qa-assistant", { body: { messages: nextMessages } });
 
-    if (error) {
-      const errorBody = typeof error === "object" && "message" in error ? error.message : "";
+    if (error || !data?.assistantMessage?.trim()) {
+      setMessages(messages); setInput(current=>current || trimmed);
+      const errorBody = error && typeof error === "object" && "message" in error ? error.message : "";
       if (errorBody.includes("Daily limit") || errorBody.includes("daily")) {
         toast({ title: "Daily limit reached 📚", description: "You've used all your questions for today. Come back tomorrow!", variant: "destructive" });
       } else if (errorBody.includes("busy") || errorBody.includes("429")) {
@@ -149,6 +150,7 @@ const QAPage = () => {
         subtitle="Ask anything about academics, careers, or campus life. Type or use voice input — the AI gives concise, student-friendly answers."
       />
 
+      {messages.length>0 && <button disabled={isSending} className="mb-3 py-2 font-semibold text-primary" onClick={()=>setMessages([])}>New conversation</button>}
       <Card className="border-primary/15 bg-card/80 backdrop-blur-sm shadow-lg rounded-2xl overflow-hidden">
         <div className="h-1.5 bg-gradient-to-r from-primary via-primary/70 to-primary/30" />
         <CardHeader className="px-3 pb-2 sm:px-6">
@@ -193,11 +195,15 @@ const QAPage = () => {
                         }`}
                       >
                         <span className={`block text-[0.6rem] sm:text-[0.65rem] font-bold mb-1 ${m.role === "user" ? "opacity-70" : "text-primary/70"}`}>
-                          {m.role === "user" ? "You" : "✨ AI Assistant"}
+                          {m.role === "user" ? "You" : "Campus AI"}
                         </span>
                         {m.role === "assistant" ? (
                           <div className="prose prose-sm dark:prose-invert max-w-none prose-headings:text-sm prose-headings:font-bold prose-p:my-1 prose-ul:my-1 prose-li:my-0.5">
                             <ReactMarkdown>{m.content}</ReactMarkdown>
+                            <button className="mt-3 font-bold text-primary" onClick={async()=>{
+                              try {await navigator.clipboard.writeText(m.content);toast({title:"Answer copied"})}
+                              catch {toast({title:"Select the answer to copy it manually"})}
+                            }}>Copy answer</button>
                           </div>
                         ) : (
                           m.content

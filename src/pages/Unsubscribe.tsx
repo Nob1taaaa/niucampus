@@ -67,6 +67,7 @@ const UnsubscribePage = () => {
               {processing ? "Processing…" : "Confirm Unsubscribe"}
             </Button>
           )}
+          <a className="py-3 font-bold text-primary" href="/">Back to campus</a>
         </CardContent>
       </Card>
     </div>

@@ -1,3 +1,4 @@
+import TodayTasks from "@/components/TodayTasks";
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
@@ -154,11 +155,12 @@ const StudyPlannerPage = () => {
 
   return (
     <main className="mx-auto max-w-5xl px-3 pb-24 pt-4 sm:px-4 md:px-6 md:pt-8">
-      <PageHeader icon="🎯" title="Study planner" subtitle="Answer a few questions and let the AI mentor design a realistic weekly plan for your semester and placements.">
+      <PageHeader icon="🎯" title="Study planner" subtitle="Set your priorities for today or generate a weekly study plan.">
         <Badge variant="outline" className="border-primary/20 bg-primary/5 text-[0.7rem] text-primary">
           <Sparkles className="mr-1 h-3 w-3" /> AI powered
         </Badge>
       </PageHeader>
+      <TodayTasks key={session.user.id} userId={session.user.id}/>
 
       <section className="grid gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         {/* Left: Input Form */}

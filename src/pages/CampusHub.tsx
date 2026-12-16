@@ -71,8 +71,6 @@ const ModeTools = ({ k, posts, sub, setSub, sort, setSort, quick }: { k: Kind; p
   const m = MODES[k];
   const tally = (keys: string[]) => keys.map((x) => [x, posts.filter((p) => subKey(p) === x).length] as const);
   const toggle = (x: string) => setSub(sub === x ? "" : x);
-  const [fare, setFare] = useState(""); const [ppl, setPpl] = useState(3);
-
   if (k === "radar") return (
     <section className="mt-4 grid gap-3 md:grid-cols-2">
       <Panel title="📍 Spot board" hint="Tap a spot to see who's there">
@@ -92,38 +90,6 @@ const ModeTools = ({ k, posts, sub, setSub, sort, setSort, quick }: { k: Kind; p
       </Panel>
     </section>
   );
-
-  if (k === "food") {
-    const meals: [string, string, string][] = [["🌅", "Breakfast", "In 30 mins"], ["🍛", "Lunch", "Right now"], ["🍟", "Snacks", "In 15 mins"], ["🌙", "Dinner", "In 1 hour"]];
-    return (
-      <section className="mt-4 grid gap-3 md:grid-cols-[1.2fr_1fr]">
-        <Panel title="🪑 Open tables by canteen" hint="Filled dots = people already seated">
-          <div className="space-y-2">
-            {SPOTS.slice(0, 5).map((s) => {
-              const here = posts.filter((p) => p.location === s);
-              const seats = here.reduce((a, p) => a + (p.payload?.size || 1), 0);
-              const taken = here.reduce((a, p) => a + (p.payload?.accepted?.length || 0), 0);
-              return (
-                <button key={s} onClick={() => toggle(s)} className={`flex w-full items-center justify-between rounded-2xl border px-3 py-2 text-left transition ${sub === s ? m.border + " " + m.soft : "border-border/40 bg-background/60"}`}>
-                  <span className="text-sm font-semibold">{s}</span>
-                  <span className="flex gap-1">{seats === 0 ? <span className="text-[0.7rem] text-muted-foreground">no tables</span> : Array.from({ length: Math.min(seats, 8) }).map((_, i) => <span key={i} className={`h-3 w-3 rounded-full ${i < taken ? m.bg : "border-2 " + m.border}`} />)}</span>
-                </button>
-              );
-            })}
-          </div>
-        </Panel>
-        <Panel title="🍽️ I'm hungry for…" hint="Start a table in one tap">
-          <div className="grid grid-cols-2 gap-2">
-            {meals.map(([e, l, w]) => (
-              <button key={l} onClick={() => quick({ spot: "Main Canteen", when: w, title: `${l} at Main Canteen` })} className={`rounded-2xl ${m.soft} border ${m.border} p-3 text-left active:scale-95`}>
-                <span className="text-2xl">{e}</span><p className="mt-1 text-sm font-bold">{l}</p><p className="text-[0.65rem] text-muted-foreground">{w}</p>
-              </button>
-            ))}
-          </div>
-        </Panel>
-      </section>
-    );
-  }
 
   if (k === "borrow") return (
     <section className="mt-4 grid gap-3 md:grid-cols-[1fr_1.2fr]">
@@ -195,33 +161,7 @@ const ModeTools = ({ k, posts, sub, setSub, sort, setSort, quick }: { k: Kind; p
     );
   }
 
-  // ride
-  const dests = PLACES.filter((x) => x !== "NIU Campus");
-  const share = fare && ppl > 0 ? Math.ceil(Number(fare) / ppl) : null;
-  return (
-    <section className="mt-4 grid gap-3 md:grid-cols-[1.3fr_1fr]">
-      <Panel title="🗺️ Route board" hint="Where people are heading">
-        <div className="space-y-1.5">
-          {tally(dests).map(([dst, n]) => (
-            <button key={dst} onClick={() => toggle(dst)} className={`flex w-full items-center gap-2 rounded-2xl border px-3 py-2 text-left text-sm transition ${sub === dst ? `${m.soft} ${m.border}` : "border-border/40 bg-background/60"}`}>
-              <span className="text-muted-foreground">NIU</span><span className={`h-px flex-1 border-t-2 border-dashed ${m.border}`} /><span className="font-semibold">{dst}</span>
-              <span className={`ml-1 rounded-full px-2 py-0.5 text-[0.65rem] font-bold ${n ? `${m.bg} text-primary-foreground` : "bg-muted/50 text-muted-foreground"}`}>{n}</span>
-            </button>
-          ))}
-        </div>
-        <div className="mt-3 flex gap-2"><Seg on={sort === "new"} onClick={() => setSort("new")}>Newest</Seg><Seg on={sort === "cheap"} onClick={() => setSort("cheap")}>₹ Cheapest per head</Seg></div>
-      </Panel>
-      <Panel title="🧮 Fare splitter">
-        <Input inputMode="numeric" placeholder="Total fare ₹" value={fare} onChange={(e) => setFare(e.target.value.replace(/\D/g, ""))} className="rounded-2xl" />
-        <div className="mt-3 flex items-center justify-between">
-          <span className="text-xs text-muted-foreground">People sharing</span>
-          <div className="flex items-center gap-2"><Seg on={false} onClick={() => setPpl(Math.max(1, ppl - 1))}>−</Seg><span className="w-5 text-center font-bold">{ppl}</span><Seg on={false} onClick={() => setPpl(Math.min(6, ppl + 1))}>+</Seg></div>
-        </div>
-        <div className={`mt-3 rounded-2xl ${m.soft} p-4 text-center`}><p className={`font-serif text-3xl font-bold ${m.text}`}>{share ? `₹${share}` : "₹—"}</p><p className="text-[0.7rem] text-muted-foreground">each pays</p></div>
-        <Button className={`mt-3 w-full rounded-2xl ${m.bg} text-primary-foreground hover:opacity-90`} onClick={() => quick({ fare, seats: Math.max(1, ppl - 1) })}>Post this ride</Button>
-      </Panel>
-    </section>
-  );
+  return null;
 };
 
 const ModeHero = ({ k, count, onPost, onBack }: { k: Kind; count: number; onPost: () => void; onBack: () => void }) => {
@@ -285,10 +225,15 @@ const CampusHub = () => {
   const [names, setNames] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const focused = params.get("post");
+  const [origin,setOrigin] = useState("");
+  const [destination,setDestination] = useState("");
+  const [onlyOpen,setOnlyOpen] = useState(true);
+  const [loadFailed,setLoadFailed] = useState(false);
   const [q, setQ] = useState("");
   const [sub, setSub] = useState<string>(""); // mode-specific filter (spot, route, platform…)
   const [sort, setSort] = useState<string>("new");
-  useEffect(() => { setSub(""); setSort("new"); }, [tab]);
+  useEffect(() => { setSub(""); setSort("new"); setQ(""); setOnlyOpen(true); }, [tab]);
   const [open, setOpen] = useState(false);
   const [composeKind, setComposeKind] = useState<Kind>("radar");
   const [d, setD] = useState(emptyDraft());
@@ -298,12 +243,13 @@ const CampusHub = () => {
   useEffect(() => { supabase.auth.getUser().then(({ data }) => { setUserId(data.user?.id ?? null); setAuthReady(true); }); }, []);
 
   const load = async () => {
-    const { data } = await db.from("campus_posts").select("*").neq("status", "closed").order("created_at", { ascending: false }).limit(150);
+    const { data, error } = await db.from("campus_posts").select("*").neq("status", "closed").order("created_at", { ascending: false }).limit(150);
     const live = (data || []).filter((p: any) => !p.expires_at || new Date(p.expires_at) > new Date());
     const ids = live.map((p: any) => p.id);
     const r = ids.length ? await db.from("campus_post_responses").select("*").in("post_id", ids) : { data: [] };
     const uids = [...new Set([...live.map((p: any) => p.user_id), ...(r.data || []).map((x: any) => x.user_id)])] as string[];
     const pr = uids.length ? await supabase.from("profiles").select("id, full_name").in("id", uids) : { data: [] as any[] };
+    setLoadFailed(Boolean(error || r.error));
     setPosts(live); setResponses(r.data || []);
     setNames(Object.fromEntries((pr.data || []).map((p: any) => [p.id, p.full_name || "NIU student"])));
     setLoading(false);
@@ -324,12 +270,14 @@ const CampusHub = () => {
   }, [userId, authReady]);
 
   const counts = useMemo(() => Object.fromEntries(KINDS.map((k) => [k, posts.filter((p) => p.kind === k).length])) as Record<Kind, number>, [posts]);
-  const peopleOut = useMemo(() => new Set([...posts.map((p) => p.user_id), ...responses.map((r) => r.user_id)]).size, [posts, responses]);
 
   const visible = useMemo(() => {
     let list = posts;
     if (tab === "mine") list = posts.filter((p) => p.user_id === userId || responses.some((r) => r.post_id === p.id && r.user_id === userId));
     else if (tab !== "all") list = posts.filter((p) => p.kind === tab);
+    if (focused) return list.filter(p => p.id === focused);
+    if (tab === "ride") list = list.filter(p => (!origin || p.payload?.from === origin) && (!destination || p.payload?.to === destination));
+    if (onlyOpen && (tab === "ride" || tab === "food")) list = list.filter(p=>p.status === "open");
     if (sub && isKind(tab)) list = list.filter((p) => subKey(p) === sub);
     if (tab === "borrow" && sort === "urgent") list = [...list].sort((a, b) => urgRank(a) - urgRank(b));
     if (tab === "gig" && sort === "price") list = [...list].sort((a, b) => (Number(a.payload?.price) || 9e9) - (Number(b.payload?.price) || 9e9));
@@ -337,9 +285,12 @@ const CampusHub = () => {
     const s = q.trim().toLowerCase();
     if (s) list = list.filter((p) => `${p.title} ${p.body || ""} ${p.location || ""}`.toLowerCase().includes(s));
     return list;
-  }, [posts, responses, tab, q, userId, sub, sort]);
+  }, [posts, responses, tab, q, userId, sub, sort, origin, destination, onlyOpen, focused]);
 
-  const openCompose = (k: Kind, patch: Partial<ReturnType<typeof emptyDraft>> = {}) => { setComposeKind(k); setD({ ...emptyDraft(), ...patch }); setOpen(true); };
+  const openCompose = (k: Kind, patch: Partial<ReturnType<typeof emptyDraft>> = {}) => { setComposeKind(k); setD({ ...emptyDraft(),
+    ...(k === "food" ? { spot: sub || SPOTS[0] } : {}),
+    ...(k === "ride" ? {from: origin || (destination === PLACES[0] ? PLACES[1] : PLACES[0]), to:destination || (origin === PLACES[1] ? PLACES[0] : PLACES[1])} : {}),
+    ...patch }); setOpen(true); };
 
   const build = () => {
     const k = composeKind;
@@ -357,6 +308,7 @@ const CampusHub = () => {
   const submit = async () => {
     if (busy || !userId) return;
     const b = build();
+    if (composeKind === "ride" && d.from === d.to) return toast.error("Choose a different destination");
     if (!b) return toast.error("Pick the options above first");
     if (BAD.test(`${b.title} ${d.note}`)) return toast.error("Keep it friendly — that wording isn't allowed");
     setBusy(true);
@@ -370,6 +322,7 @@ const CampusHub = () => {
     confetti({ particleCount: 80, spread: 70, origin: { y: 0.8 } });
     toast.success("You're live on campus!");
     setOpen(false);
+    setOrigin(""); setDestination(""); setSub(""); setQ("");
     setParams({ tab: composeKind });
     load();
   };
@@ -379,20 +332,39 @@ const CampusHub = () => {
     setBusy(true);
     const { error } = await db.from("campus_post_responses").insert({ post_id: postId, user_id: userId });
     setBusy(false);
-    if (error) return toast.error("You already sent a request");
+    if (error) return toast.error(error.code === "23505" ? "Request already sent" : "Request failed. Please try again.");
     toast.success("Request sent — they'll see your name");
     load();
   };
-  const withdraw = async (postId: string) => { await db.from("campus_post_responses").delete().eq("post_id", postId).eq("user_id", userId); load(); };
-  const accept = async (post: any, uid: string) => {
-    const acc = [...new Set([...(post.payload?.accepted || []), uid])];
-    const seats = post.kind === "ride" ? post.payload?.seats : post.kind === "food" ? post.payload?.size : 1;
-    const full = acc.length >= (seats || 1);
-    await db.from("campus_posts").update({ payload: { ...post.payload, accepted: acc }, status: full ? "claimed" : "open" }).eq("id", post.id);
-    toast.success(`${names[uid] || "Student"} accepted`);
-    load();
+  const withdraw = async (postId: string) => {
+    if (busy) return;
+    setBusy(true);
+    const { error } = await db.from("campus_post_responses").delete().eq("post_id",postId).eq("user_id",userId);
+    setBusy(false);
+    if (error) return toast.error("Could not cancel. Please retry.");
+    await load();
   };
-  const close = async (id: string) => { await db.from("campus_posts").update({ status: "closed" }).eq("id", id); toast("Post closed"); load(); };
+  const accept = async (post: any, uid: string) => {
+    if (busy || post.status !== "open") return;
+    const acc = [...new Set([...(post.payload?.accepted || []), uid])];
+    const seats = (post.kind === "ride" ? post.payload?.seats : post.kind === "food" ? post.payload?.size : 1) || 1;
+    if (acc.length > seats) return toast.error("No places left");
+    setBusy(true);
+    const {data,error} = await db.from("campus_posts").update({
+      payload:{...post.payload, accepted:acc}, status:acc.length === seats ? "claimed" : "open"
+    }).eq("id",post.id).eq("status","open").eq("payload",JSON.stringify(post.payload)).select("id");
+    setBusy(false);
+    if (error || !data?.length) toast.error("Could not confirm. Check availability and retry.");
+    else toast.success("Confirmed with " + (names[uid] || "student"));
+    await load();
+  };
+  const close = async (id: string) => {
+    if (!window.confirm("Close this post to new requests?")) return;
+    const {error} = await db.from("campus_posts").update({status:"closed"}).eq("id",id);
+    if (error) return toast.error("Could not close. Please retry.");
+    toast.success("Post closed");
+    await load();
+  };
 
   if (authReady && !userId) {
     return (
@@ -422,76 +394,60 @@ const CampusHub = () => {
 
   return (
     <div className="mx-auto max-w-5xl px-3 pb-24 pt-4 sm:px-4 md:px-6 md:pt-8">
-      {isKind(tab) ? (
-        <ModeHero k={tab} count={counts[tab]} onPost={() => openCompose(tab)} onBack={() => setParams({ tab: "all" })} />
-      ) : (<>
-      <section className="relative overflow-hidden rounded-[2rem] border border-border/50 bg-card/70 backdrop-blur-xl p-6 sm:p-8">
-        <div className="pointer-events-none absolute -top-20 -right-10 h-56 w-56 rounded-full bg-amber-300/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 left-10 h-56 w-56 rounded-full bg-transparent blur-3xl" />
-        <div className="relative flex flex-col sm:flex-row sm:items-end justify-between gap-5">
-          <div>
-            <span className="inline-flex items-center gap-2 rounded-full bg-background/70 border border-border/50 px-3 py-1 text-xs font-semibold">
-              <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" /><span className="relative inline-flex h-2 w-2 rounded-full bg-primary" /></span>
-              Campus Hub
-            </span>
-            <h1 className="mt-3 font-serif text-4xl sm:text-5xl font-bold leading-tight">Happening now</h1>
+      <div className="choices mb-2">
+        {(["all", "mine", ...KINDS] as const).map(k =>
+          <button key={k} aria-pressed={tab===k} onClick={()=>setParams({tab:k})}>
+            {k==="all"?"Campus":k==="mine"?"My activity":MODES[k].label}
+          </button>)}
+      </div>
+      {focused ? <button className="py-3 font-bold text-primary" onClick={()=>setParams({tab})}>← Browse all posts</button> :
+      tab==="ride" || tab==="food" ? <section key={tab} className="arrive">
+        <div className="flex items-center justify-between">
+          <div><h1 className="text-4xl">{tab==="ride"?"Ride share":"Food Buddy"}</h1>
+            <p className="mt-2 text-sm text-muted-foreground">{tab==="ride"?"Find someone going your way.":"Pick a spot and meet over a meal."}</p></div>
+          <Art name={tab==="ride"?"ride":"meal"} className="w-20 sm:w-36"/>
+        </div>
+        {tab==="ride" ? <div className="my-2 flex items-center gap-2 rounded-2xl border bg-card px-4 py-1">
+          <div className="min-w-0 flex-1">
+            {["Pickup","Destination"].map((label,i)=><label key={label} className="block py-1 first:border-b">
+              <span className="text-xs font-semibold text-muted-foreground">{label}</span>
+              <select className="block w-full bg-card py-1 text-lg font-extrabold" value={i?destination:origin} onChange={e=>(i?setDestination:setOrigin)(e.target.value)}>
+                <option value="">Anywhere</option>
+                {PLACES.map(place=><option key={place} disabled={place===(i?origin:destination)}>{place}</option>)}
+              </select>
+            </label>)}
           </div>
-          <div className="flex gap-3">
-            <div className="rounded-2xl bg-background/70 border border-border/50 px-4 py-3 text-center"><p className="font-serif text-3xl font-bold">{posts.length}</p><p className="text-[0.65rem] uppercase tracking-wider text-muted-foreground">live pings</p></div>
-            <div className="rounded-2xl bg-background/70 border border-border/50 px-4 py-3 text-center"><p className="font-serif text-3xl font-bold">{peopleOut}</p><p className="text-[0.65rem] uppercase tracking-wider text-muted-foreground">students out</p></div>
-          </div>
+          <button aria-label="Swap route" className="size-12 rounded-full bg-muted text-xl" onClick={()=>{setOrigin(destination);setDestination(origin)}}>⇅</button>
+        </div> : <div className="choices">
+          {["",...SPOTS].map(spot=><button key={spot} aria-pressed={spot===sub} onClick={()=>setSub(spot)}>{spot || "All tables"}</button>)}
+        </div>}
+        <div className="flex flex-wrap items-center justify-between gap-2 py-2">
+          <label className="flex items-center gap-2 text-sm font-bold"><input type="checkbox" checked={onlyOpen} onChange={e=>setOnlyOpen(e.target.checked)} className="size-5 accent-primary"/>Open only</label>
+          {tab==="ride" && <select aria-label="Sort rides" className="bg-background py-2 text-sm" value={sort} onChange={e=>setSort(e.target.value)}><option value="new">Newest first</option><option value="cheap">Lowest split</option></select>}
+          <Button onClick={()=>openCompose(tab)}><Plus/>{tab==="ride"?"Offer ride":"Start a table"}</Button>
         </div>
-      </section>
-
-      <section className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-3">
-        {KINDS.map((k) => {
-          const m = MODES[k];
-          return (
-            <button key={k} onClick={() => setParams({ tab: k })}
-              className={`group relative overflow-hidden text-left rounded-3xl border bg-card p-4 sm:p-5 transition hover:-translate-y-0.5 active:scale-[0.98]`}>
-              <div className="flex items-start justify-between">
-                <Art name={k} className="w-20"/>
-                {counts[k] > 0 && <span className={`rounded-full ${m.bg} text-primary-foreground px-2 py-0.5 text-[0.65rem] font-bold`}>{counts[k]} live</span>}
-              </div>
-              <p className="mt-3 font-serif text-lg sm:text-xl font-bold">{m.label}</p>
-              <p className="text-xs text-muted-foreground">{m.tag}</p>
-              <span className={`mt-3 inline-flex items-center gap-1 text-xs font-bold ${m.text}`}>Open →</span>
-            </button>
-          );
-        })}
-      </section>
-      </>)}
-
-      {isKind(tab) && (
-        <ModeTools k={tab} posts={posts.filter((p) => p.kind === tab)} sub={sub} setSub={setSub} sort={sort} setSort={setSort}
-          quick={(patch) => openCompose(tab, patch)} />
-      )}
-
-      {/* Filters */}
-      <section className="sticky top-14 z-20 mt-6 -mx-3 px-3 py-2 bg-background/80 backdrop-blur-xl">
-        <div className="flex gap-2 overflow-x-auto no-scrollbar">
-          {(["all", ...KINDS, "mine"] as const).map((t) => (
-            <button key={t} onClick={() => setParams({ tab: t })}
-              className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${tab === t ? "bg-foreground text-background border-foreground" : "bg-card/60 border-border/50"}`}>
-              {t === "all" ? "All" : t === "mine" ? "My activity" : `${MODES[t].label}`}
-            </button>
-          ))}
-        </div>
-        <div className="relative mt-2">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search pings, spots, skills…" className="pl-9 rounded-2xl bg-card/60" />
-        </div>
-      </section>
+        <h2 className="mt-1 text-xl" aria-live="polite">{loading?"Searching…":loadFailed?"Check connection":visible.length+" "+(tab==="ride"?"ride":"table")+(visible.length===1?"":"s")}</h2>
+      </section> : isKind(tab) ? <>
+        <ModeHero k={tab} count={counts[tab]} onPost={()=>openCompose(tab)} onBack={()=>setParams({tab:"all"})}/>
+        <ModeTools k={tab} posts={posts.filter(p=>p.kind===tab)} sub={sub} setSub={setSub} sort={sort} setSort={setSort} quick={patch=>openCompose(tab,patch)}/>
+      </> : <>
+        <h1 className="my-5 text-4xl">{tab==="mine"?"My activity":"Campus"}</h1>
+        {tab==="all" && <div className="mb-6 grid grid-cols-3 gap-3 sm:grid-cols-6">
+          {KINDS.map(k=><button key={k} className="rounded-2xl border p-2 text-sm font-bold" onClick={()=>setParams({tab:k})}>
+            <Art name={k} className="mx-auto w-16"/>{MODES[k].label}
+          </button>)}
+        </div>}
+      </>}
+      {!focused && tab!=="ride" && tab!=="food" && <Input aria-label="Search activity" value={q} onChange={e=>setQ(e.target.value)} placeholder="Search by place, topic or skill" className="mt-4 rounded-2xl"/>}
 
       {/* Feed */}
       <section className="mt-4 grid gap-3 sm:grid-cols-2">
         {loading ? Array.from({ length: 4 }).map((_, i) => <div key={i} className="h-44 rounded-3xl bg-card/60 animate-pulse" />)
+        : loadFailed ? <Button onClick={load}>Retry loading activity</Button>
         : visible.length === 0 ? (
-          <div className="sm:col-span-2 rounded-3xl border border-dashed border-border/60 p-10 text-center">
-            <Sparkles className="mx-auto h-8 w-8 text-primary" />
-            <p className="mt-3 font-serif text-xl font-bold">{tab === "mine" ? "You haven't joined anything yet" : "Quiet right now…"}</p>
-            <p className="text-sm text-muted-foreground mt-1">Start something — the first ping always gets the most replies.</p>
-            <Button className="mt-5 rounded-2xl" onClick={() => openCompose(tab !== "all" && tab !== "mine" ? tab : "food")}><Plus className="mr-1 h-4 w-4" />Start a ping</Button>
+          <div className="sm:col-span-2 rounded-2xl bg-muted p-6 text-center">
+            <p className="font-bold">{focused?"This post is no longer available.":tab==="ride"?"No rides match this route.":tab==="food"?"No tables here yet.":tab==="mine"?"Your requests and posts will appear here.":"No matching posts."}</p>
+            {!focused && <button className="mt-3 font-bold text-primary" onClick={()=>{setOrigin("");setDestination("");setOnlyOpen(false);setQ("");setSub("");if(tab==="mine")setParams({tab:"all"})}}>Show all</button>}
           </div>
         ) : visible.map((p) => {
           const m = MODES[p.kind as Kind];
@@ -512,7 +468,7 @@ const CampusHub = () => {
                   <p className="text-sm font-semibold truncate">{mine ? "You" : author}</p>
                   <p className="text-[0.7rem] text-muted-foreground">{ago(p.created_at)}</p>
                 </div>
-                <span className={`rounded-full ${m.soft} ${m.text} px-2.5 py-1 text-[0.65rem] font-bold`}>{m.emoji} {m.label}</span>
+                <span className={`rounded-full ${m.soft} ${m.text} px-2.5 py-1 text-[0.65rem] font-bold`}>{m.label}</span>
               </div>
 
               {p.kind === "ride" ? (
@@ -528,15 +484,15 @@ const CampusHub = () => {
 
               <div className="mt-3 flex flex-wrap gap-1.5 text-[0.7rem] font-medium">
                 {p.location && p.kind !== "ride" && <span className="inline-flex items-center gap-1 rounded-full bg-background/80 border border-border/50 px-2.5 py-1"><MapPin className="h-3 w-3" />{p.location}</span>}
-                {pl.when && <span className="rounded-full bg-background/80 border border-border/50 px-2.5 py-1">🕐 {pl.when}</span>}
+                {pl.when && <span className="rounded-full bg-background/80 border border-border/50 px-2.5 py-1">{pl.when}</span>}
                 {pl.who && <span className="rounded-full bg-background/80 border border-border/50 px-2.5 py-1">👥 {pl.who}</span>}
                 {pl.urgency && <span className="rounded-full bg-destructive/10 text-destructive px-2.5 py-1 font-bold">⚡ {pl.urgency}</span>}
                 {pl.reward && <span className="rounded-full bg-background/80 border border-border/50 px-2.5 py-1">🎁 {pl.reward}</span>}
                 {p.kind === "gig" && <span className={`rounded-full ${m.bg} text-primary-foreground px-2.5 py-1 font-bold`}>{pl.mode === "hire" ? "Hiring" : "Offering"}{pl.price ? ` · ₹${pl.price}` : ""}</span>}
                 {p.kind === "creator" && <span className="rounded-full bg-background/80 border border-border/50 px-2.5 py-1">📱 {pl.platform}{pl.handle ? ` · ${pl.handle}` : ""}</span>}
-                {p.kind === "ride" && <span className="rounded-full bg-background/80 border border-border/50 px-2.5 py-1">💺 {Math.max(0, (pl.seats || 1) - accepted.length)} of {pl.seats} seats left</span>}
-                {p.kind === "ride" && pl.fare && <span className={`rounded-full ${m.bg} text-primary-foreground px-2.5 py-1 font-bold`}>≈ ₹{Math.ceil(Number(pl.fare) / ((pl.seats || 1) + 1))}/head</span>}
-                {p.kind === "food" && <span className="rounded-full bg-background/80 border border-border/50 px-2.5 py-1">🪑 {accepted.length + 1}/{(pl.size || 1) + 1} at table</span>}
+                {p.kind === "ride" && <span className="rounded-full bg-background/80 border border-border/50 px-2.5 py-1">{Math.max(0, (pl.seats || 1) - accepted.length)} of {pl.seats} seats left</span>}
+                {p.kind === "ride" && pl.fare && <span className={`rounded-full ${m.bg} text-primary-foreground px-2.5 py-1 font-bold`}>≈ ₹{Math.ceil(Number(pl.fare) / ((pl.seats || 1) + 1))} each if full</span>}
+                {p.kind === "food" && <span className="rounded-full bg-background/80 border border-border/50 px-2.5 py-1">{accepted.length + 1}/{(pl.size || 1) + 1} at table</span>}
               </div>
 
               {t && (
@@ -546,6 +502,7 @@ const CampusHub = () => {
                 </div>
               )}
 
+              {myResp && !amAccepted && <p className="mt-3 rounded-xl bg-muted p-3 text-sm font-semibold" role="status">{p.status==="claimed"?"Full · You were not confirmed":"Request sent · Waiting for the host"}</p>}
               {/* Actions */}
               {mine ? (
                 <div className="mt-4 rounded-2xl bg-background/60 border border-border/50 p-3">
@@ -558,7 +515,7 @@ const CampusHub = () => {
                       <span className="text-sm">{names[r.user_id] || "NIU student"}</span>
                       {accepted.includes(r.user_id)
                         ? <Button size="sm" className="h-7 rounded-xl text-xs" onClick={() => setChat({ post: p, responderId: r.user_id, otherName: names[r.user_id] || "NIU student" })}><MessageCircle className="mr-1 h-3.5 w-3.5" />Chat</Button>
-                        : <Button size="sm" variant="outline" className="h-7 rounded-xl text-xs" onClick={() => accept(p, r.user_id)}>Accept</Button>}
+                        : <Button size="sm" variant="outline" className="h-7 rounded-xl text-xs" disabled={busy || p.status!=="open"} onClick={() => accept(p, r.user_id)}>Accept</Button>}
                     </div>
                   ))}
                 </div>
@@ -566,19 +523,19 @@ const CampusHub = () => {
                 <div className="mt-4 flex items-center justify-between gap-2">
                   <div className="flex -space-x-2">
                     {resp.slice(0, 4).map((r) => <div key={r.id} className={`h-7 w-7 rounded-full border-2 border-card ${m.soft} ${m.text} grid place-items-center text-[0.6rem] font-bold`}>{initials(names[r.user_id] || "S")}</div>)}
-                    {resp.length > 0 && <span className="pl-3 self-center text-[0.7rem] text-muted-foreground">{resp.length} in</span>}
+                    {resp.length > 0 && <span className="pl-3 self-center text-[0.7rem] text-muted-foreground">{resp.length} requests</span>}
                   </div>
                   {amAccepted ? (
                     <div className="flex items-center gap-1.5">
-                      <span className="rounded-xl bg-primary/10 text-primary px-3 py-1.5 text-xs font-bold">✅ Confirmed</span>
+                      <span className="rounded-xl bg-primary/10 text-primary px-3 py-1.5 text-xs font-bold">Confirmed</span>
                       <Button size="sm" className="h-7 rounded-xl text-xs" onClick={() => setChat({ post: p, responderId: userId!, otherName: names[p.user_id] || "NIU student" })}><MessageCircle className="mr-1 h-3.5 w-3.5" />Chat</Button>
                     </div>
                   ) : myResp ? (
-                    <Button size="sm" variant="secondary" className="rounded-xl" onClick={() => withdraw(p.id)}><X className="mr-1 h-3.5 w-3.5" />Requested</Button>
+                    <Button size="sm" variant="secondary" className="rounded-xl" onClick={() => withdraw(p.id)}><X className="mr-1 h-3.5 w-3.5" />Cancel request</Button>
                   ) : p.status === "claimed" ? (
                     <span className="text-xs font-semibold text-muted-foreground">Full</span>
                   ) : (
-                    <Button size="sm" disabled={busy} onClick={() => respond(p.id)} className={`rounded-xl ${m.bg} text-primary-foreground hover:opacity-90`}>{m.cta}</Button>
+                    <Button size="sm" disabled={busy} onClick={() => respond(p.id)} className="rounded-full px-5">{p.kind==="ride"?"Request seat":p.kind==="food"?"Request to join":m.cta}</Button>
                   )}
                 </div>
               )}
@@ -590,10 +547,10 @@ const CampusHub = () => {
       <p className="mt-8 flex items-center justify-center gap-1.5 text-xs text-muted-foreground"><Shield className="h-3.5 w-3.5" />Verified NIU students only · Meet in public spots · Close posts anytime</p>
 
       {/* Floating create */}
-      <button onClick={() => openCompose(tab !== "all" && tab !== "mine" ? tab : "radar")} aria-label="New ping"
+      {!focused && tab!=="ride" && tab!=="food" && <button onClick={() => openCompose(tab !== "all" && tab !== "mine" ? tab : "radar")} aria-label="New ping"
         className="fixed bottom-24 right-5 md:bottom-8 z-30 h-14 w-14 rounded-full bg-primary text-primary-foreground shadow-lg grid place-items-center active:scale-90 transition">
         <Plus className="h-6 w-6" />
-      </button>
+      </button>}
 
       {/* Composer */}
       <Drawer open={open} onOpenChange={setOpen}>
@@ -646,7 +603,7 @@ const CampusHub = () => {
 
               <Textarea rows={2} maxLength={400} placeholder="Add a note (optional)" value={d.note} onChange={(e) => set({ note: e.target.value })} />
               <Button onClick={submit} disabled={busy} className={`w-full h-12 rounded-2xl text-base font-bold ${Mode.bg} text-primary-foreground hover:opacity-90`}>
-                {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Go live {Mode.emoji}
+                {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Publish {Mode.label}
               </Button>
             </div>
           </div>

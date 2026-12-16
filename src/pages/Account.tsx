@@ -1,3 +1,4 @@
+import TodayTasks from "@/components/TodayTasks";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import type { User } from "@supabase/supabase-js";
@@ -17,6 +18,7 @@ export default function Account() {
     <h1 className="mb-5 text-4xl">You</h1>
     {user ? <>
       <PersonalDashboard user={user} />
+      <TodayTasks key={user.id} userId={user.id} compact/>
       {[
         ["My campus activity","radar","/campus?tab=mine"],
         ["Saved items","crush","/marketplace?view=saved"],

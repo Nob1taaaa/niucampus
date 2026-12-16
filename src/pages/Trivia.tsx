@@ -52,7 +52,7 @@ const Trivia = () => {
       const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
       const streak = saved.last === yesterday ? (saved.streak || 0) + 1 : 1;
       const next = { last: todayKey(), streak, best: Math.max(saved.best || 0, newScore), lastScore: newScore };
-      localStorage.setItem("niu-trivia", JSON.stringify(next));
+      try { localStorage.setItem("niu-trivia", JSON.stringify(next)); } catch { /* still show this round */ }
       setStats(next);
       setDone(true);
     }, 900);
@@ -78,6 +78,9 @@ const Trivia = () => {
           <p className="text-5xl mb-3">🎉</p>
           <h2 className="font-serif text-2xl font-bold">You scored {stats.lastScore ?? score}/5 today</h2>
           <p className="text-sm text-muted-foreground mt-2">New questions tomorrow. Keep your streak alive!</p>
+          <details className="mt-4 text-left"><summary className="cursor-pointer font-bold">Review answers</summary>
+            {questions.map(item=><p key={item.q} className="border-b py-3 text-sm">{item.q}<strong className="block">{item.options[item.a]}</strong></p>)}
+          </details>
           <Button className="mt-5 rounded-2xl" onClick={() => navigator.share?.({ title: "NIU Trivia", text: `I scored ${stats.lastScore ?? score}/5 on today's NIU Trivia 🔥 Beat me:`, url: location.origin + "/trivia" })}>Challenge a friend</Button>
         </div>
       ) : (

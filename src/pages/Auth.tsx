@@ -24,7 +24,8 @@ const Auth = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
-  const [mode, setMode] = useState<"signin" | "signup" | "forgot">("signin");
+  const [visible,setVisible] = useState(false);
+  const [mode, setMode] = useState<"signin" | "signup" | "forgot">(new URLSearchParams(window.location.search).get("reset") ? "forgot":"signin");
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -171,8 +172,10 @@ const Auth = () => {
                     <Input id="email" type="email" placeholder="you@college.edu" value={email} onChange={(e) => setEmail(e.target.value)} required className="h-10 rounded-xl" />
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="password" className="text-sm">Password</Label>
-                    <Input id="password" type="password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} className="h-10 rounded-xl" />
+                    <div className="flex items-center justify-between"><Label htmlFor="password">Password</Label>
+                      <button type="button" className="py-2 text-sm font-bold text-primary" onClick={()=>setVisible(!visible)}>{visible?"Hide":"Show"} password</button>
+                    </div>
+                    <Input id="password" autoComplete={mode==="signin"?"current-password":"new-password"} type={visible?"text":"password"} placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} className="h-10 rounded-xl" />
                   </div>
                   <Button type="submit" className="w-full h-10 rounded-xl" disabled={loading}>
                     {loading ? "Please wait..." : mode === "signin" ? "Sign In" : "Sign Up"}

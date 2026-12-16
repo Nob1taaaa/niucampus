@@ -244,14 +244,18 @@ const StudyMaterialsPage = () => {
         </Button>
       </PageHeader>
 
-      {/* View Mode Tabs */}
+      <nav className="choices mb-3" aria-label="Study shortcuts">
+        <button aria-pressed={showSaved && viewMode==="community"} onClick={()=>{setViewMode("community");setShowSaved(true);setTab("all");setSearch("")}}>Saved notes</button>
+        <button onClick={()=>navigate("/planner")}>Plan my week</button>
+        <button onClick={()=>navigate("/study-groups")}>Study circles</button>
+      </nav>
       <div className="mb-5 flex items-center gap-2 rounded-2xl border border-primary/12 bg-card/60 backdrop-blur-sm p-2">
         {([
-          { id: "curated" as ViewMode, label: "📂 Department Resources", desc: "90+ curated links" },
-          { id: "library" as ViewMode, label: "🏛️ NIU Library", desc: "Official e-resources" },
-          { id: "community" as ViewMode, label: "👥 Community Shared", desc: "Student uploads" },
+          { id: "curated" as ViewMode, label: "Subjects", desc: "90+ curated links" },
+          { id: "library" as ViewMode, label: "Library", desc: "Official e-resources" },
+          { id: "community" as ViewMode, label: "Community", desc: "Student uploads" },
         ]).map(({ id, label, desc }) => (
-          <button key={id} onClick={() => setViewMode(id)}
+          <button key={id} onClick={() => {setViewMode(id);setShowSaved(false)}}
             className={`flex-1 flex flex-col items-center gap-0.5 rounded-xl py-2.5 px-2 text-center transition-all ${
               viewMode === id
                 ? "bg-primary text-primary-foreground shadow-md"
@@ -280,11 +284,11 @@ const StudyMaterialsPage = () => {
 
           <div className="grid gap-3">
             {filteredCurated.map((cat) => {
-              const isExpanded = expandedCategories.has(cat.name);
+              const isExpanded = Boolean(curatedSearch.trim()) || expandedCategories.has(cat.name);
               return (
                 <Card key={cat.name} className="border-primary/12 bg-card/70 backdrop-blur-sm rounded-2xl overflow-hidden transition-all">
                   <button
-                    onClick={() => toggleCategory(cat.name)}
+                    aria-expanded={isExpanded} onClick={() => {setCuratedSearch("");toggleCategory(cat.name)}}
                     className="w-full flex items-center justify-between p-4 text-left hover:bg-primary/5 transition-colors"
                   >
                     <div className="flex items-center gap-3">

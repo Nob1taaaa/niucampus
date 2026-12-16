@@ -49,6 +49,8 @@ const MarketplacePage = () => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [listings, setListings] = useState<Listing[]>([]);
+  const [budget,setBudget] = useState("");
+  const [failed,setFailed] = useState(false);
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<"date" | "price_low" | "price_high">("date");
@@ -74,6 +76,7 @@ const MarketplacePage = () => {
   }, [navigate]);
 
   const loadListings = useCallback(async () => {
+    setFailed(false); setLoading(true);
     try {
       const { data, error } = await (supabase as any)
         .from("marketplace_listings")
@@ -111,6 +114,7 @@ const MarketplacePage = () => {
         seller: profilesMap[l.user_id] || null,
       })));
     } catch (error: any) {
+      setFailed(true);
       toast({ title: "Error loading listings", description: error.message, variant: "destructive" });
     } finally {
       setLoading(false);
@@ -161,6 +165,7 @@ const MarketplacePage = () => {
     catch { toast({title:"Changes will only last until you leave this page."}); }
   };
   const filtered = listings.filter(l => {
+    if (budget && !l.is_free && Number(l.price)>Number(budget)) return false;
     if (savedOnly && !saved.includes(l.id)) return false;
     if (selectedCategory && selectedCategory !== "all") {
       if (selectedCategory === "free") { if (!l.is_free) return false; }
@@ -220,7 +225,7 @@ const MarketplacePage = () => {
             <ShoppingBag className="h-3.5 w-3.5" /> Browse
           </TabsTrigger>
           <TabsTrigger value="my" className="rounded-xl text-xs data-[state=active]:bg-primary data-[state=active]:text-primary-foreground gap-1.5 px-3 py-1.5">
-            <Package className="h-3.5 w-3.5" /> My Listings
+            <Package className="h-3.5 w-3.5" /> Mine
           </TabsTrigger>
           <TabsTrigger value="wanted" className="rounded-xl text-xs data-[state=active]:bg-primary data-[state=active]:text-primary-foreground gap-1.5 px-3 py-1.5">
             <Megaphone className="h-3.5 w-3.5" /> Wanted
@@ -235,12 +240,17 @@ const MarketplacePage = () => {
             <Heart className={savedOnly ? "size-5 fill-primary text-primary" : "size-5"}/>
             {savedOnly ? "Show all listings" : "Saved on this device"}
           </button>
+          <details className="rounded-2xl border px-4 py-3">
+            <summary className="cursor-pointer text-sm font-bold">{selectedCategory ? "Category · "+CATEGORIES.find(c=>c.id===selectedCategory)?.label : "All categories"}</summary>
+            <div className="mt-3">
           <CategoryGrid
             categories={CATEGORIES}
             selected={selectedCategory}
             onSelect={(cat) => setSelectedCategory(cat === selectedCategory ? null : cat)}
           />
 
+            </div>
+          </details>
           <div className="flex flex-col sm:flex-row gap-2">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -248,14 +258,21 @@ const MarketplacePage = () => {
             </div>
             <div className="flex gap-1.5">
               {(["date", "price_low", "price_high"] as const).map(s => (
-                <button key={s} onClick={() => setSortBy(s)} className={`rounded-full px-3 py-1.5 text-[0.65rem] font-medium transition-all border ${sortBy === s ? "bg-primary text-primary-foreground border-primary" : "bg-card/60 text-muted-foreground border-border/40 hover:border-primary/30"}`}>
+                <button key={s} onClick={() => setSortBy(s)} className={`rounded-full px-3 py-1.5 text-xs min-h-10 font-semibold transition-all border ${sortBy === s ? "bg-primary text-primary-foreground border-primary" : "bg-card/60 text-muted-foreground border-border/40 hover:border-primary/30"}`}>
                   {s === "date" ? "Latest" : s === "price_low" ? "₹ Low" : "₹ High"}
                 </button>
               ))}
             </div>
           </div>
 
-          {loading ? (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label className="flex items-center gap-2 text-sm font-semibold">Max ₹
+              <Input inputMode="numeric" aria-label="Maximum price" placeholder="Any" className="w-28" value={budget} onChange={e=>setBudget(e.target.value.replace(/[^0-9]/g,"").slice(0,7))}/>
+            </label>
+            <button className="p-2 text-sm font-bold text-primary" onClick={()=>{setBudget("");setSearch("");setSelectedCategory(null);setSortBy("date");setSavedOnly(false)}}>Clear filters</button>
+          </div>
+          <h2 aria-live="polite" className="text-xl">{savedOnly?"Saved listings":"Browse listings"}{!loading && !failed && " · "+filtered.length}</h2>
+          {failed ? <Button onClick={loadListings}>Retry loading listings</Button> : loading ? (
             <div className="grid gap-3 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
               {Array.from({ length: 8 }).map((_, i) => (
                 <div key={i} className="rounded-2xl border border-border/40 bg-card/70 p-3 space-y-2">

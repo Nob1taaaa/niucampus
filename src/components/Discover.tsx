@@ -1,0 +1,59 @@
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
+import { ArrowUpRight, ChevronRight } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import Art from "./Art";
+
+const features = [
+  {label:"Lunch", title:"Who’s up for lunch?", action:"Find a table", art:"food", to:"/campus?tab=food", color:"#ffda56"},
+  {label:"Travel", title:"Split the ride home.", action:"Find a ride", art:"ride", to:"/campus?tab=ride", color:"#b9ecce"},
+  {label:"Study", title:"One topic at a time.", action:"Plan a session", art:"planner", to:"/planner", color:"#c6dcff"},
+];
+const shortcuts = [
+  ["Rides","ride","/campus?tab=ride"],["Events","events","/events"],["Bazaar","marketplace","/marketplace"],["Study","materials","/materials"]
+];
+
+export function Spotlight() {
+  const [index,setIndex] = useState(0);
+  const item = features[index];
+  return <>
+    <div className="choices mb-2" aria-label="Highlights">
+      {features.map((f,i)=><button key={f.label} aria-pressed={index===i} onClick={()=>setIndex(i)}>{f.label}</button>)}
+    </div>
+    <Link key={item.art} to={item.to} style={{backgroundColor:item.color}} className="arrive flex items-center justify-between overflow-hidden rounded-[26px] p-4 text-black sm:px-10">
+      <div className="w-[55%]">
+        <h1 className="text-[clamp(1.6rem,7.6vw,3.85rem)] leading-[1.04]">{item.title}</h1>
+        <span className="mt-5 inline-flex items-center gap-1 rounded-full bg-white px-3 py-3 text-sm font-extrabold shadow-sm sm:px-5">{item.action}<ArrowUpRight className="size-4"/></span>
+      </div>
+      <Art name={item.art} className="w-[45%] max-w-64 !mix-blend-multiply"/>
+    </Link>
+    <nav aria-label="Shortcuts" className="my-5 grid grid-cols-4 gap-2">
+      {shortcuts.map(([title,art,to])=><Link key={to} to={to} className="flex flex-col items-center gap-1 text-sm font-bold hover:text-primary">
+        <Art name={art} className="w-4/5 max-w-20"/>{title}
+      </Link>)}
+    </nav>
+  </>;
+}
+
+export function Activity({userId,term}:{userId:string;term:string}) {
+  const {data, isLoading,isError,refetch} = useQuery({
+    queryKey:["discover",userId], refetchInterval:60000, gcTime:0,
+    queryFn: async () => {
+      const {data,error} = await supabase.from("campus_posts").select("id,kind,title,location,expires_at")
+        .eq("status","open").or("expires_at.is.null,expires_at.gt."+new Date().toISOString())
+        .order("created_at",{ascending:false}).limit(60);
+      if(error) throw error;
+      return data;
+    }
+  });
+  const matches = data?.filter(p=>[p.title,p.location,p.kind].join(" ").toLowerCase().includes(term)).slice(0,term?8:3);
+  return <section className="mb-6">
+    <div className="flex items-center justify-between"><h2 className="text-xl">{term?"Matching posts":"Open on campus"}</h2><Link className="py-3 text-sm font-bold text-primary" to="/campus">View all</Link></div>
+    {isLoading ? <p role="status">Checking for posts…</p> : isError ? <button onClick={()=>refetch()}>Couldn’t load posts. Retry</button> : matches?.length ? matches.map(p=>
+      <Link key={p.id} to={"/campus?tab="+p.kind+"&post="+p.id} className="flex items-center gap-3 border-b py-3">
+        <Art name={p.kind==="food"?"meal":p.kind} className="w-14"/>
+        <span className="min-w-0 flex-1"><strong className="block truncate">{p.title}</strong><span className="text-sm text-muted-foreground">{p.location || p.kind}</span></span><ChevronRight className="size-4"/>
+      </Link>) : <p className="rounded-2xl bg-muted p-4 text-sm">{term?"No matching open posts.":"No open posts yet. "}{!term && <Link className="font-bold underline" to="/campus?tab=radar">Start a meetup</Link>}</p>}
+  </section>;
+}

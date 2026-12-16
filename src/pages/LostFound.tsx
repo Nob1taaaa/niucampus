@@ -41,6 +41,7 @@ const LostFoundPage = () => {
   const [secretAnswer, setSecretAnswer] = useState("");
   const [activeTab, setActiveTab] = useState<"all" | "lost" | "found" | "mine">("all");
   const [posts, setPosts] = useState<LostFoundPost[]>([]);
+  const [unresolved,setUnresolved] = useState(false);
   const [search, setSearch] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -239,6 +240,7 @@ async function saveSecretAnswer(postId: string, userId: string, answer: string) 
   };
 
   const filteredPosts = posts.filter((post) => {
+    if (unresolved && post.is_resolved) return false;
     if (activeTab === "lost") return post.type === "lost";
     if (activeTab === "found") return post.type === "found";
     if (activeTab === "mine") return post.user_id === user?.id;
@@ -286,10 +288,10 @@ async function saveSecretAnswer(postId: string, userId: string, answer: string) 
             }}
           />
           <button type="button" onClick={() => setType("lost")} className={`relative z-10 h-8 rounded-full px-4 font-medium transition-colors duration-200 ${type === "lost" ? "text-destructive-foreground" : "text-muted-foreground hover:text-foreground"}`}>
-            🔴 I lost something
+            Report lost
           </button>
           <button type="button" onClick={() => setType("found")} className={`relative z-10 h-8 rounded-full px-4 font-medium transition-colors duration-200 ${type === "found" ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>
-            🟢 I found something
+            Report found
           </button>
         </div>
       </PageHeader>
@@ -304,12 +306,12 @@ async function saveSecretAnswer(postId: string, userId: string, answer: string) 
         </section>
       )}
 
-      {/* Tabs */}
+      <label className="mb-3 flex items-center gap-2 py-2 text-sm font-semibold"><input type="checkbox" className="size-5 accent-primary" checked={unresolved} onChange={e=>setUnresolved(e.target.checked)}/>Still missing or unclaimed only</label>
       <section className="mb-4 flex flex-col gap-2.5 rounded-2xl border border-primary/12 bg-card/60 backdrop-blur-sm p-3 text-xs md:flex-row md:items-center md:justify-between md:p-4">
         <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <TabButton id="all" label="All" />
-          <TabButton id="lost" label="🔴 Lost" />
-          <TabButton id="found" label="🟢 Found" />
+          <TabButton id="lost" label="Lost" />
+          <TabButton id="found" label="Found" />
           <TabButton id="mine" label="My posts" />
         </div>
         <div className="flex items-center gap-2 rounded-xl bg-primary/5 border border-primary/15 px-3 py-2 text-[0.7rem] text-muted-foreground">
@@ -368,8 +370,8 @@ async function saveSecretAnswer(postId: string, userId: string, answer: string) 
                 <Select value={type} onValueChange={(v) => setType(v as "lost" | "found")}>
                   <SelectTrigger className="h-9 text-xs rounded-xl border-primary/15"><SelectValue placeholder="Lost or found?" /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="lost">🔴 I lost something</SelectItem>
-                    <SelectItem value="found">🟢 I found something</SelectItem>
+                    <SelectItem value="lost">Report lost</SelectItem>
+                    <SelectItem value="found">Report found</SelectItem>
                   </SelectContent>
                 </Select>
               </div>

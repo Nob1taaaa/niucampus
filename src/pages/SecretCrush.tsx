@@ -20,6 +20,7 @@ const SecretCrush = () => {
   const [ready, setReady] = useState(false);
   const [me, setMe] = useState<CrushProfile | null>(null);
   const [setupNeeded, setSetupNeeded] = useState(false);
+  const [hidden,setHidden] = useState(false);
   const [tab, setTab] = useState<Tab>("discover");
   const [likes, setLikes] = useState<number | null>(null);
   const [match, setMatch] = useState<CrushProfile | null>(null);
@@ -65,6 +66,7 @@ const SecretCrush = () => {
     { id: "me", label: "Profile", icon: UserRound },
   ];
 
+  if (hidden) return <main className="mx-auto max-w-md py-24 text-center"><Lock className="mx-auto mb-4"/><h1 className="text-3xl">Screen hidden</h1><Button className="mt-6" onClick={()=>setHidden(false)}>Show screen</Button></main>;
   const needsProfile = !me && (tab === "discover" || tab === "matches");
 
   return (
@@ -81,6 +83,7 @@ const SecretCrush = () => {
         )}
       </header>
 
+      <button className="mb-3 flex items-center gap-2 py-2 text-sm font-bold" onClick={()=>setHidden(true)}><Lock className="size-4"/>Hide screen</button>
       <nav className="mb-5 grid grid-cols-4 gap-1 rounded-2xl border border-border/50 bg-card/70 p-1 backdrop-blur-xl">
         {tabs.map((t) => (
           <button key={t.id} onClick={() => setTab(t.id)} className={`flex flex-col items-center gap-0.5 rounded-xl py-2 text-[0.7rem] font-bold transition-all ${tab === t.id ? "bg-[hsl(var(--tone))] text-primary-foreground shadow" : "text-muted-foreground"}`}>

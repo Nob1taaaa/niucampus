@@ -233,3 +233,20 @@ h1 {font-weight:850}
 button:active {transform:scale(.98)}
 :focus-visible {outline:2px solid hsl(var(--ring));outline-offset:3px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+body, .font-serif, .font-sans {
+  font-family: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+#root h1, #root h2 {font-weight:800;letter-spacing:-.045em}
+#root main :is(button,a) {touch-action:manipulation}
+#root main :is(button,a).bg-primary {min-height:42px;font-weight:750}
+#root main input:not([type=checkbox],[type=radio]) {min-height:42px}
+#root main [class*="text-[0.6"] {font-size:.75rem;line-height:1.4}
+.choices {display:flex;gap:.45rem;overflow-x:auto;padding:.35rem 0;scrollbar-width:none}
+.choices button {flex:none;min-height:42px;padding:0 1rem;border-radius:999px;border:1px solid hsl(var(--border));font-size:.875rem;font-weight:700}
+.choices button[aria-pressed=true] {background:hsl(var(--foreground));color:hsl(var(--background))}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes arrive {from{opacity:.3;transform:translateY(5px)}to{opacity:1;transform:none}}
+  .arrive,main {animation:arrive .18s ease-out}
+}

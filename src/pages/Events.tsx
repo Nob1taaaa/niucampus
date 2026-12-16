@@ -25,6 +25,7 @@ const EventsPage = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
   const [user, setUser] = useState<User | null>(null);
+  const [period,setPeriod] = useState("Upcoming");
   const [search, setSearch] = useState("");
   const [events, setEvents] = useState<Event[]>([]);
   const [interestedEvents, setInterestedEvents] = useState<Set<string>>(new Set());
@@ -78,6 +79,10 @@ const EventsPage = () => {
 
   const filteredEvents = events
     .filter((event) => {
+      const start = new Date(event.event_date);
+      if (period === "Saved" && !interestedEvents.has(event.id)) return false;
+      if (period === "Today" && start.toDateString() !== new Date().toDateString()) return false;
+      if (period === "Upcoming" && isPastEvent(event)) return false;
       const query = search.trim().toLowerCase();
       if (!query) return true;
       return event.title.toLowerCase().includes(query) || event.description?.toLowerCase().includes(query) || event.location?.toLowerCase().includes(query) || event.category?.toLowerCase().includes(query);
@@ -161,7 +166,9 @@ const EventsPage = () => {
         </div>
       </PageHeader>
 
-      {/* Search */}
+      <div className="choices mb-2">
+        {["Upcoming","Today","Saved","All"].map(label=><button key={label} aria-pressed={label===period} onClick={()=>setPeriod(label)}>{label}</button>)}
+      </div>
       <section className="mb-6 rounded-2xl border border-primary/12 bg-card/60 backdrop-blur-sm p-3">
         <div className="flex items-center gap-2 rounded-full border border-primary/15 bg-background/60 px-3 py-2">
           <Search className="h-4 w-4 text-primary" />
@@ -175,13 +182,12 @@ const EventsPage = () => {
       </section>
 
       {/* Events grid */}
-      {filteredEvents.length === 0 && !search ? (
+      {filteredEvents.length === 0 ? (
         <Card className="border-primary/12 bg-card/70 rounded-2xl">
           <CardContent className="py-12 text-center">
-            <p className="text-base font-semibold text-foreground">No events yet</p>
-            <p className="text-sm text-muted-foreground mt-1">Be the first to add an event!</p>
-            <Button size="sm" className="mt-4 rounded-full" onClick={() => setIsAddEventDialogOpen(true)}>
-              <Plus className="h-3.5 w-3.5 mr-1" /> Add Event
+            <p className="text-base font-semibold text-foreground">No events in this view</p>
+            <p className="text-sm text-muted-foreground mt-1">Try a different date or clear your search.</p>
+            <Button size="sm" className="mt-4 rounded-full" onClick={() => {setSearch(""); setPeriod("All")}}>Show all events
             </Button>
           </CardContent>
         </Card>
@@ -216,7 +222,7 @@ const EventsPage = () => {
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge variant="outline" className={`font-semibold text-xs ${past ? "bg-muted/30 border-muted text-muted-foreground" : "bg-primary/8 border-primary/20 text-primary"}`}>
                     <CalendarDays className="h-3 w-3 mr-1" />
-                    {new Date(event.event_date).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })}
+                    {new Date(event.event_date).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", hour:"numeric", minute:"2-digit" })}
                   </Badge>
                   {event.location && (
                     <Badge variant="outline" className="bg-accent/15 border-accent-foreground/15 text-accent-foreground text-xs">
@@ -224,7 +230,12 @@ const EventsPage = () => {
                     </Badge>
                   )}
                 </div>
-                <div className="flex items-center justify-end gap-2 pt-1">
+                <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+                  {!past && <a target="_blank" rel="noopener noreferrer" className="mr-auto py-3 text-sm font-bold text-primary"
+                    href={"https://calendar.google.com/calendar/render?" + new URLSearchParams({
+                      action:"TEMPLATE", text:event.title, location:event.location || "",
+                      dates:[0,60].map(minutes=>new Date(Date.parse(event.event_date)+minutes*60000).toISOString().replace(/[-:]/g,"").replace(".000Z","Z").replace(/\.\d{3}Z$/,"Z")).join("/")
+                    })}>Calendar · 1 hr</a>}
                   {user && event.organizer_id === user.id && (
                     <Button size="sm" variant="outline" className="h-8 rounded-full px-3 text-xs border-destructive/20 text-destructive hover:bg-destructive/5" onClick={() => handleRemoveEvent(event.id)}>
                       Remove
@@ -237,7 +248,7 @@ const EventsPage = () => {
                       variant={interestedEvents.has(event.id) ? "outline" : "default"}
                       onClick={() => handleToggleInterested(event)}
                     >
-                      {interestedEvents.has(event.id) ? "✗ Not Interested" : <>Mark interested <ArrowRight className="ml-1 h-3 w-3" /></>}
+                      {interestedEvents.has(event.id) ? "Remove from saved" : <>Save event <ArrowRight className="ml-1 h-3 w-3" /></>}
                     </Button>
                   )}
                 </div>

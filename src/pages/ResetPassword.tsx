@@ -14,6 +14,7 @@ const ResetPassword = () => {
   const { toast } = useToast();
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [confirm,setConfirm] = useState("");
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -32,6 +33,7 @@ const ResetPassword = () => {
 
   const handleReset = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (confirm!==password) return toast({ title:"Passwords don’t match", variant:"destructive" });
     if (password.length < 6) {
       toast({ title: "Password too short", description: "Minimum 6 characters.", variant: "destructive" });
       return;
@@ -60,7 +62,7 @@ const ResetPassword = () => {
             <Art name="lock" className="mx-auto mb-3 w-28" />
         <CardTitle className="text-lg font-semibold">Set New Password</CardTitle>
             <CardDescription className="text-xs">
-              {ready ? "Enter your new password below." : "Loading recovery session..."}
+              {ready ? "Enter your new password below." : "Open your latest recovery email to continue."}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -70,13 +72,15 @@ const ResetPassword = () => {
                   <Label htmlFor="new-password" className="text-xs">New Password</Label>
                   <Input id="new-password" type="password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} className="h-10 rounded-xl border-primary/20 bg-background/60" />
                 </div>
+                <Label htmlFor="confirm">Confirm new password</Label>
+                <Input id="confirm" type="password" autoComplete="new-password" value={confirm} onChange={e=>setConfirm(e.target.value)} required/>
                 <Button type="submit" className="w-full h-10 rounded-xl bg-gradient-to-r from-primary to-primary/80 text-primary-foreground" disabled={loading}>
                   {loading ? "Updating..." : "Update Password"}
                 </Button>
               </form>
             ) : (
               <p className="text-center text-sm text-muted-foreground py-4">
-                If this page doesn't load, try clicking the reset link from your email again.
+                <a className="font-bold text-primary" href="/auth?reset=1">Request a fresh reset link</a>
               </p>
             )}
           </CardContent>
