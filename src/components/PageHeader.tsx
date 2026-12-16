@@ -11,7 +11,7 @@ interface PageHeaderProps {
 
 const PageHeader = ({ title, subtitle, children }: PageHeaderProps) => {
   const path = useLocation().pathname.slice(1);
-  return <section className="mb-5">
+  return <section className="section-cover mb-5">
     <div className="flex items-center justify-between gap-3">
       <div>
         <h1 className="text-3xl leading-tight sm:text-5xl">{title}</h1>

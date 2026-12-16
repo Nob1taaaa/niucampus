@@ -27,8 +27,8 @@ export default function Account() {
         ["Study circles","materials","/study-groups"],
         ["Study planner","planner","/planner"],
         ["Lost & Found","lost-found","/lost-found"],
-      ].map(([label, art, path]) => <Link key={path} to={path} className="flex items-center gap-4 border-b py-3 text-lg font-bold">
-        <Art name={art} className="w-14"/>{label}<ChevronRight className="ml-auto size-5"/>
+      ].map(([label, art, path]) => <Link key={path} data-section={art} to={path} className="flex items-center gap-4 border-b py-3 text-lg font-bold">
+        <Art name={art} className="w-14"/>{label}<ChevronRight className="ml-auto size-5 text-primary"/>
       </Link>)}
       <button onClick={() => supabase.auth.signOut()} className="mt-6 w-full rounded-full border py-3 font-bold text-primary">Sign out</button>
     </> : <div className="rounded-3xl bg-muted p-6 text-center">

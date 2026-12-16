@@ -140,7 +140,7 @@ const PersonalDashboard = ({ user }: Props) => {
   ];
 
   return <section className="mb-6">
-    <h2 className="break-words rounded-2xl bg-amber-300 p-6 text-3xl font-extrabold text-black">{g.text}, {loading ? "…" : name}</h2>
+    <h2 className="break-words rounded-2xl bg-blue-100 p-6 text-3xl font-extrabold text-black">{g.text}, {loading ? "…" : name}</h2>
     <div className="mt-3 grid grid-cols-2 gap-2">
       {cards.map(({label,value,icon:Icon,path}) => <button key={label}
         onClick={() => path ? navigate(path) : window.dispatchEvent(new Event("open-notifications"))}

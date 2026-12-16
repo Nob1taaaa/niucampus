@@ -7,8 +7,10 @@ import { supabase } from "@/integrations/supabase/client";
 import Art from "./Art";
 
 const features = [
+  {label:"Campus", title:"What’s on at NIU?", action:"Explore campus", art:"radar", to:"/campus", color:"#dbe7ff"},
   {label:"Lunch", title:"Who’s up for lunch?", action:"Find a table", art:"food", to:"/campus?tab=food", color:"#ffda56"},
   {label:"Travel", title:"Split the ride home.", action:"Find a ride", art:"ride", to:"/campus?tab=ride", color:"#b9ecce"},
+  {label:"Shop", title:"Buy less. Reuse more.", action:"Browse Bazaar", art:"marketplace", to:"/marketplace", color:"#ede3ff"},
   {label:"Study", title:"One topic at a time.", action:"Plan a session", art:"planner", to:"/planner", color:"#c6dcff"},
 ];
 const shortcuts = [
@@ -19,19 +21,19 @@ export function Spotlight() {
   const [index,setIndex] = useState(0);
   const item = features[index];
   return <>
-    <div className="choices mb-2" aria-label="Highlights">
-      {features.map((f,i)=><button key={f.label} aria-pressed={index===i} onClick={()=>setIndex(i)}>{f.label}</button>)}
+    <div className="choices highlights mb-2" aria-label="Highlights">
+      {features.map((f,i)=><button key={f.label} data-section={f.art} aria-pressed={index===i} onClick={()=>setIndex(i)}>{f.label}</button>)}
     </div>
-    <Link key={item.art} to={item.to} style={{backgroundColor:item.color}} className="arrive flex items-center justify-between overflow-hidden rounded-[26px] p-4 text-black sm:px-10">
+    <Link data-section={item.art} key={item.art} to={item.to} style={{backgroundColor:item.color}} className="arrive flex items-center justify-between overflow-hidden rounded-[26px] p-4 text-black sm:px-10">
       <div className="w-[55%]">
         <h1 className="text-[clamp(1.6rem,7.6vw,3.85rem)] leading-[1.04]">{item.title}</h1>
-        <span className="mt-5 inline-flex items-center gap-1 rounded-full bg-white px-3 py-3 text-sm font-extrabold shadow-sm sm:px-5">{item.action}<ArrowUpRight className="size-4"/></span>
+        <span className="mt-5 inline-flex items-center gap-1 rounded-full bg-primary text-white px-3 py-3 text-sm font-extrabold shadow-sm sm:px-5">{item.action}<ArrowUpRight className="size-4"/></span>
       </div>
       <Art name={item.art} className="w-[45%] max-w-64 !mix-blend-multiply"/>
     </Link>
     <nav aria-label="Shortcuts" className="my-5 grid grid-cols-4 gap-2">
-      {shortcuts.map(([title,art,to])=><Link key={to} to={to} className="flex flex-col items-center gap-1 text-sm font-bold hover:text-primary">
-        <Art name={art} className="w-4/5 max-w-20"/>{title}
+      {shortcuts.map(([title,art,to])=><Link key={to} data-section={art} to={to} className="section-link flex flex-col items-center rounded-2xl py-2 gap-1 text-sm font-bold">
+        <Art name={art} className="w-3/4 max-w-20"/>{title}
       </Link>)}
     </nav>
   </>;

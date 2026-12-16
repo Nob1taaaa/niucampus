@@ -60,7 +60,7 @@ const Navbar = () => {
     <header className="sticky top-0 z-30 border-b border-border/40 bg-background/70 backdrop-blur-2xl supports-[backdrop-filter]:bg-background/60">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
         <button onClick={() => navigate("/")} className="flex shrink-0 items-center gap-2 text-lg font-black tracking-tight">
-          <span className="grid size-8 -skew-x-12 place-items-center rounded-lg bg-primary text-xl text-white">N</span> NIU Campus
+          <span className="grid size-8 -skew-x-12 place-items-center rounded-lg bg-[#203c91] text-xl text-white">N</span> NIU Campus
         </button>
         {/* Desktop nav links */}
         <nav className="hidden lg:flex items-center gap-0.5">

@@ -169,7 +169,7 @@ const ModeHero = ({ k, count, onPost, onBack }: { k: Kind; count: number; onPost
   return (
     <section>
       <button onClick={onBack} className="mb-3 text-sm font-semibold text-muted-foreground">← All campus activities</button>
-      <div className="flex items-center justify-between gap-2">
+      <div className="section-cover flex items-center justify-between gap-2">
         <div>
           <h1 className="text-3xl sm:text-5xl">{m.label}</h1>
           <p className="my-2 text-sm text-muted-foreground">{m.tag} · {count} {info.stat}</p>
@@ -396,13 +396,13 @@ const CampusHub = () => {
     <div className="mx-auto max-w-5xl px-3 pb-24 pt-4 sm:px-4 md:px-6 md:pt-8">
       <div className="choices mb-2">
         {(["all", "mine", ...KINDS] as const).map(k =>
-          <button key={k} aria-pressed={tab===k} onClick={()=>setParams({tab:k})}>
+          <button key={k} data-section={k} aria-pressed={tab===k} onClick={()=>setParams({tab:k})}>
             {k==="all"?"Campus":k==="mine"?"My activity":MODES[k].label}
           </button>)}
       </div>
       {focused ? <button className="py-3 font-bold text-primary" onClick={()=>setParams({tab})}>← Browse all posts</button> :
       tab==="ride" || tab==="food" ? <section key={tab} className="arrive">
-        <div className="flex items-center justify-between">
+        <div className="section-cover flex items-center justify-between">
           <div><h1 className="text-4xl">{tab==="ride"?"Ride share":"Food Buddy"}</h1>
             <p className="mt-2 text-sm text-muted-foreground">{tab==="ride"?"Find someone going your way.":"Pick a spot and meet over a meal."}</p></div>
           <Art name={tab==="ride"?"ride":"meal"} className="w-20 sm:w-36"/>
@@ -433,7 +433,7 @@ const CampusHub = () => {
       </> : <>
         <h1 className="my-5 text-4xl">{tab==="mine"?"My activity":"Campus"}</h1>
         {tab==="all" && <div className="mb-6 grid grid-cols-3 gap-3 sm:grid-cols-6">
-          {KINDS.map(k=><button key={k} className="rounded-2xl border p-2 text-sm font-bold" onClick={()=>setParams({tab:k})}>
+          {KINDS.map(k=><button key={k} data-section={k} className="section-link rounded-2xl p-2 text-sm font-bold" onClick={()=>setParams({tab:k})}>
             <Art name={k} className="mx-auto w-16"/>{MODES[k].label}
           </button>)}
         </div>}
@@ -460,7 +460,7 @@ const CampusHub = () => {
           const pl = p.payload || {};
           const author = names[p.user_id] || "NIU student";
           return (
-            <article key={p.id} className={`relative overflow-hidden rounded-3xl border border-border/50 bg-card/80 backdrop-blur-xl p-4 sm:p-5 shadow-sm`}>
+            <article data-section={p.kind} key={p.id} className={`relative overflow-hidden rounded-3xl border border-border/50 bg-card/80 backdrop-blur-xl p-4 sm:p-5 shadow-sm`}>
               <div className={`absolute inset-x-0 top-0 h-1 ${m.bg}`} />
               <div className="flex items-center gap-3">
                 <div className={`h-10 w-10 shrink-0 rounded-2xl ${m.soft} ${m.text} grid place-items-center text-sm font-bold`}>{initials(author)}</div>

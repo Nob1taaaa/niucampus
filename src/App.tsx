@@ -1,3 +1,4 @@
+import SectionTheme from "./components/SectionTheme";
 import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -50,6 +51,7 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
+        <SectionTheme />
         <ScrollToTop />
 
         <RouteMeta />

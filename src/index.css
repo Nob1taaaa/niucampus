@@ -250,3 +250,46 @@ body, .font-serif, .font-sans {
   @keyframes arrive {from{opacity:.3;transform:translateY(5px)}to{opacity:1;transform:none}}
   .arrive,main {animation:arrive .18s ease-out}
 }
+
+/* Navigation stays recognizable while each destination has a distinct accent. */
+:root {
+  --mode-ride: 173 85% 23%;
+  --mode-food: 13 87% 41%;
+  --mode-borrow: 31 90% 29%;
+  --mode-gig: 148 75% 25%;
+  --mode-creator: 269 60% 44%;
+  --mode-radar: 222 69% 41%;
+}
+[data-section] {
+  --primary: var(--mode-radar);
+  --primary-foreground: 0 0% 100%;
+  --ring:var(--primary);
+  --accent:220 20% 95%;
+  --accent-foreground:var(--primary);
+  --wash:color-mix(in srgb,hsl(var(--primary)) 10%,hsl(var(--background)));
+}
+[data-section=food] {--primary:var(--mode-food);--wash:#fff0d7}
+[data-section=ride] {--primary:var(--mode-ride);--wash:#ddf6ed}
+[data-section=marketplace] {--primary:258 62% 44%;--wash:#f0eaff}
+[data-section=materials],[data-section=planner],[data-section=study-groups] {--primary:214 84% 39%;--wash:#e6f1ff}
+[data-section=events] {--primary:321 62% 35%;--wash:#f9e9f4}
+[data-section=borrow],[data-section=lost-found] {--primary:var(--mode-borrow);--wash:#fff0d3}
+[data-section=gig] {--primary:var(--mode-gig);--wash:#e3f6ea}
+[data-section=creator],[data-section=qa] {--primary:var(--mode-creator);--wash:#f2eafd}
+[data-section=crush] {--primary:343 69% 38%;--wash:#ffe8ed}
+[data-section=trivia] {--primary:29 90% 30%;--wash:#ffefc5}
+[data-section=you] {--primary:221 42% 32%}
+.section-cover,.section-link {background:var(--wash)}
+.section-cover {border-radius:24px;padding:clamp(14px,3vw,28px)}
+.section-cover h1,.section-link {color:hsl(var(--primary))}
+.section-cover .campus-art {mix-blend-mode:multiply}
+.section-cover p {color:#374151}
+.choices button[aria-pressed=true], #root [role=tab][aria-selected=true] {
+  color:white; background:hsl(var(--primary)); border-color:transparent;
+}
+.highlights {gap:4px}
+.highlights button {padding-inline:clamp(6px,2.3vw,16px);font-size:clamp(12px,3.3vw,14px)}
+.dark .section-cover,.dark .section-link {background:hsl(var(--primary)/.22);color:white}
+.dark .section-cover :is(h1,p),.dark .text-primary {color:var(--wash)}
+.dark .section-cover .campus-art {mix-blend-mode:normal}
+.dark[data-section] {--accent:220 15% 24%;--accent-foreground:0 0% 96%}
