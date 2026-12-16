@@ -58,7 +58,25 @@
   </head>
 
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div style="max-width:26rem;margin:25vh auto;padding:1.5rem;color:#101735;font:16px system-ui">
+        <strong>Opening NIU Campus…</strong>
+        <div hidden id="startup-help" role="alert">
+          <p>Taking longer than usual? Check your connection and reload.</p>
+          <button style="background:#183bd7;color:white;border:none;border-radius:14px;padding:14px 24px;font:inherit" onclick="location.reload()">Reload</button>
+        </div>
+      </div>
+    </div>
+    <script>
+      function showStartupHelp() {
+        const help = document.getElementById("startup-help");
+        if (help) help.hidden = false;
+      }
+      window.addEventListener("error", function (event) {
+        if (event.target instanceof HTMLScriptElement && event.target.type === "module") showStartupHelp();
+      }, true);
+      setTimeout(showStartupHelp, 8000);
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

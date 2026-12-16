@@ -1,7 +1,7 @@
 import { useNavigate, useLocation } from "react-router-dom";
 import { Home, UserRound, Radio, ShoppingBag, UsersRound } from "lucide-react";
 
-const prefetchMap: Record<string, () => void> = {
+const prefetchMap: Record<string, () => Promise<unknown>> = {
   "/": () => import("@/pages/Index"),
   "/crush": () => import("@/pages/SecretCrush"),
   "/you": () => import("@/pages/Account"),
@@ -36,7 +36,7 @@ const MobileBottomNav = () => {
             <button
               key={tab.path} aria-current={active ? "page" : undefined}
               onClick={() => navigate(tab.path)}
-              onTouchStart={() => prefetchMap[tab.path]?.()}
+              onTouchStart={() => prefetchMap[tab.path]?.().catch(()=>undefined)}
               className={`relative flex flex-col items-center gap-0.5 py-3 min-w-0 text-[11px] sm:text-xs font-medium transition-colors ${
                 active
                   ? "text-primary"

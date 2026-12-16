@@ -1,3 +1,4 @@
+import PageRecovery from "./components/PageRecovery";
 import { Appearance } from "./components/Preferences";
 import SectionTheme from "./components/SectionTheme";
 import { lazy, Suspense } from "react";
@@ -40,7 +41,7 @@ const queryClient = new QueryClient({
 });
 
 const PageLoader = () => (
-  <div className="flex min-h-[60vh] items-center justify-center gap-3">
+  <div role="status" className="flex min-h-[60vh] items-center justify-center gap-3">
     <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-primary/20 border-t-primary" />
     <span className="text-xs text-muted-foreground font-medium animate-pulse">Loading…</span>
   </div>
@@ -54,10 +55,11 @@ const App = () => (
       <BrowserRouter>
         <Appearance />
         <SectionTheme />
-        <ScrollToTop />
 
         <RouteMeta />
+        <PageRecovery>
         <Suspense fallback={<PageLoader />}>
+          <ScrollToTop />
           <Routes>
             <Route path="/you" element={<Layout><Account /></Layout>} />
             <Route path="/auth" element={<Auth />} />
@@ -77,6 +79,7 @@ const App = () => (
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
+        </PageRecovery>
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>

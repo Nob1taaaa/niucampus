@@ -9,7 +9,7 @@ import { Preferences } from "./Preferences";
 import NotificationBell from "./NotificationBell";
 
 // Prefetch page chunks on hover for instant navigation
-const prefetchMap: Record<string, () => void> = {
+const prefetchMap: Record<string, () => Promise<unknown>> = {
   "/campus": () => import("@/pages/CampusHub"),
   "/crush": () => import("@/pages/SecretCrush"),
   "/you": () => import("@/pages/Account"),
@@ -74,7 +74,7 @@ const Navbar = () => {
               <button
                 key={link.path}
                 onClick={() => navigate(link.path)}
-                onMouseEnter={() => prefetchMap[link.path]?.()}
+                onMouseEnter={() => prefetchMap[link.path]?.().catch(()=>undefined)}
                 className={`relative inline-flex items-center gap-1.5 rounded-xl px-1.5 xl:px-3 py-2 text-xs font-medium transition-all duration-200 ${
                   active
                     ? "text-primary bg-primary/10"
