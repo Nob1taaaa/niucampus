@@ -1,3 +1,4 @@
+import { campusInput, revisionDates } from "@/lib/matching";
 import TodayTasks from "@/components/TodayTasks";
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
@@ -77,6 +78,7 @@ const StudyPlannerPage = () => {
   const [reminderSent, setReminderSent] = useState(false);
   const [isSendingReminder, setIsSendingReminder] = useState(false);
   const [examPrepDate, setExamPrepDate] = useState("");
+  const reviews = revisionDates(examPrepDate, Date.now());
   const [emailSuccessOpen, setEmailSuccessOpen] = useState(false);
 
   useEffect(() => {
@@ -110,7 +112,7 @@ const StudyPlannerPage = () => {
 
     setIsGenerating(true); setPlan(""); setReminderSent(false);
     const { data, error } = await supabase.functions.invoke<{ plan: string; remainingToday?: number; dailyLimit?: boolean }>("study-planner", {
-      body: { semester, targetRole, hoursPerWeek, focusAreas: selectedFocus, upcomingExams, extraContext },
+      body: { semester, targetRole, hoursPerWeek, focusAreas: selectedFocus, upcomingExams: [upcomingExams,examPrepDate].filter(Boolean).join(" "), extraContext },
     });
     if (error) {
       const msg = typeof error === "object" && "message" in error ? error.message : "";
@@ -220,6 +222,13 @@ const StudyPlannerPage = () => {
 
             <div className="space-y-1.5">
               <Label htmlFor="exams" className="text-xs">Upcoming exams / deadlines</Label>
+              <label className="block text-sm">Exam date for spaced revision
+                <Input type="date" min={campusInput(Date.now()+86400000).slice(0,10)} value={examPrepDate} onChange={e=>setExamPrepDate(e.target.value)}/>
+              </label>
+              {examPrepDate && <div aria-live="polite" className="rounded-xl bg-muted p-3 text-sm">
+                <strong>{reviews.length ? "Revision schedule" : "Choose a future exam date"}</strong>
+                {reviews.map((day,i)=><p key={day}>{day} · {i===reviews.length-1?"Practice test":i===0?"Review concepts":"Recall without notes"} {selectedFocus[i%selectedFocus.length] || ""}</p>)}
+              </div>}
               <Input id="exams" value={upcomingExams} onChange={(e) => setUpcomingExams(e.target.value)} placeholder="e.g. intern tests in Aug" className="rounded-xl border-primary/15" />
             </div>
 
@@ -298,7 +307,7 @@ const StudyPlannerPage = () => {
                 <div className="flex items-center gap-2">
                   <CalendarDays className="h-4 w-4 text-primary/60 flex-shrink-0" />
                   <Input
-                    value={examPrepDate}
+                    type="date" value={examPrepDate}
                     onChange={(e) => setExamPrepDate(e.target.value)}
                     placeholder="Exam target date (e.g. May 2026)"
                     className="rounded-xl border-primary/15 h-9 text-xs"

@@ -1,3 +1,4 @@
+import { campusInput, campusLabel, campusTime, timedMatches } from "@/lib/matching";
 import Art from "@/components/Art";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -212,7 +213,7 @@ const Chip = ({ on, onClick, children, k }: { on: boolean; onClick: () => void; 
   </button>
 );
 
-const emptyDraft = () => ({ pick: "", spot: "", when: "Right now", who: "Anyone", size: 2, from: "NIU Campus", to: "Pari Chowk", seats: 3, fare: "", price: "", mode: "offer", platform: "Instagram", handle: "", reward: "", urgency: "Right now", note: "", title: "" });
+const emptyDraft = () => ({ starts: campusInput(Date.now()+30*60000), pick: "", spot: "", when: "Right now", who: "Anyone", size: 2, from: "NIU Campus", to: "Pari Chowk", seats: 3, fare: "", price: "", mode: "offer", platform: "Instagram", handle: "", reward: "", urgency: "Right now", note: "", title: "" });
 
 const CampusHub = () => {
   const navigate = useNavigate();
@@ -228,12 +229,13 @@ const CampusHub = () => {
   const focused = params.get("post");
   const [origin,setOrigin] = useState("");
   const [destination,setDestination] = useState("");
+  const [target,setTarget] = useState("");
   const [onlyOpen,setOnlyOpen] = useState(true);
   const [loadFailed,setLoadFailed] = useState(false);
   const [q, setQ] = useState("");
   const [sub, setSub] = useState<string>(""); // mode-specific filter (spot, route, platform…)
   const [sort, setSort] = useState<string>("new");
-  useEffect(() => { setSub(""); setSort("new"); setQ(""); setOnlyOpen(true); }, [tab]);
+  useEffect(() => { setSub(""); setSort("new"); setQ(""); setOnlyOpen(true); setTarget(""); }, [tab]);
   const [open, setOpen] = useState(false);
   const [composeKind, setComposeKind] = useState<Kind>("radar");
   const [d, setD] = useState(emptyDraft());
@@ -243,7 +245,7 @@ const CampusHub = () => {
   useEffect(() => { supabase.auth.getUser().then(({ data }) => { setUserId(data.user?.id ?? null); setAuthReady(true); }); }, []);
 
   const load = async () => {
-    const { data, error } = await db.from("campus_posts").select("*").neq("status", "closed").order("created_at", { ascending: false }).limit(150);
+    const { data, error } = await db.from("campus_posts").select("*").neq("status", "closed").or("expires_at.is.null,expires_at.gt."+new Date().toISOString()).order("created_at", { ascending: false }).limit(150);
     const live = (data || []).filter((p: any) => !p.expires_at || new Date(p.expires_at) > new Date());
     const ids = live.map((p: any) => p.id);
     const r = ids.length ? await db.from("campus_post_responses").select("*").in("post_id", ids) : { data: [] };
@@ -257,6 +259,7 @@ const CampusHub = () => {
   useEffect(() => {
     if (!userId) { if (authReady) setLoading(false); return; }
     load();
+    const timer = setInterval(()=>setPosts(prev=>prev.filter(p=>!p.expires_at || Date.parse(p.expires_at)>Date.now())),15000);
     const onFocus = () => load();
     window.addEventListener("focus", onFocus);
     let t: ReturnType<typeof setTimeout> | undefined;
@@ -266,7 +269,7 @@ const CampusHub = () => {
       .on("postgres_changes", { event: "*", schema: "public", table: "campus_posts" }, reload)
       .on("postgres_changes", { event: "*", schema: "public", table: "campus_post_responses" }, reload)
       .subscribe();
-    return () => { window.removeEventListener("focus", onFocus); clearTimeout(t); supabase.removeChannel(ch); };
+    return () => { clearInterval(timer); window.removeEventListener("focus", onFocus); clearTimeout(t); supabase.removeChannel(ch); };
   }, [userId, authReady]);
 
   const counts = useMemo(() => Object.fromEntries(KINDS.map((k) => [k, posts.filter((p) => p.kind === k).length])) as Record<Kind, number>, [posts]);
@@ -282,15 +285,16 @@ const CampusHub = () => {
     if (tab === "borrow" && sort === "urgent") list = [...list].sort((a, b) => urgRank(a) - urgRank(b));
     if (tab === "gig" && sort === "price") list = [...list].sort((a, b) => (Number(a.payload?.price) || 9e9) - (Number(b.payload?.price) || 9e9));
     if (tab === "ride" && sort === "cheap") list = [...list].sort((a, b) => perHead(a) - perHead(b));
+    if (target && (tab==="ride" || tab==="food")) list=timedMatches(list,campusTime(target),Date.now());
     const s = q.trim().toLowerCase();
     if (s) list = list.filter((p) => `${p.title} ${p.body || ""} ${p.location || ""}`.toLowerCase().includes(s));
     return list;
-  }, [posts, responses, tab, q, userId, sub, sort, origin, destination, onlyOpen, focused]);
+  }, [posts, responses, tab, q, userId, sub, sort, origin, destination, onlyOpen, focused, target]);
 
   const openCompose = (k: Kind, patch: Partial<ReturnType<typeof emptyDraft>> = {}) => { setComposeKind(k); setD({ ...emptyDraft(),
     ...(k === "food" ? { spot: sub || SPOTS[0] } : {}),
     ...(k === "ride" ? {from: origin || (destination === PLACES[0] ? PLACES[1] : PLACES[0]), to:destination || (origin === PLACES[1] ? PLACES[0] : PLACES[1])} : {}),
-    ...patch }); setOpen(true); };
+    ...(target ? {starts:target}:{}), ...patch }); setOpen(true); };
 
   const build = () => {
     const k = composeKind;
@@ -311,18 +315,24 @@ const CampusHub = () => {
     if (composeKind === "ride" && d.from === d.to) return toast.error("Choose a different destination");
     if (!b) return toast.error("Pick the options above first");
     if (BAD.test(`${b.title} ${d.note}`)) return toast.error("Keep it friendly — that wording isn't allowed");
+    const timed = composeKind==="ride" || composeKind==="food";
+    const start = campusTime(d.starts);
+    if (timed) {
+      if (!Number.isFinite(start) || start<=Date.now()) return toast.error("Choose a future time in India");
+      Object.assign(b.payload,{startsAt:new Date(start).toISOString(),when:campusLabel(start)+" IST"});
+    }
     setBusy(true);
     const hrs = MODES[composeKind].hours;
     const { error } = await db.from("campus_posts").insert({
       user_id: userId, kind: composeKind, title: b.title.slice(0, 120), body: d.note.trim().slice(0, 400) || null,
-      location: b.location || null, payload: b.payload, expires_at: hrs ? new Date(Date.now() + hrs * 3600000).toISOString() : null,
+      location: b.location || null, payload: b.payload, expires_at: timed ? new Date(start).toISOString() : hrs ? new Date(Date.now() + hrs * 3600000).toISOString() : null,
     });
     setBusy(false);
     if (error) return toast.error("Couldn't post, try again");
     confetti({ particleCount: 80, spread: 70, origin: { y: 0.8 } });
     toast.success("You're live on campus!");
     setOpen(false);
-    setOrigin(""); setDestination(""); setSub(""); setQ("");
+    setTarget("");setOrigin(""); setDestination(""); setSub(""); setQ("");
     setParams({ tab: composeKind });
     load();
   };
@@ -330,6 +340,13 @@ const CampusHub = () => {
   const respond = async (postId: string) => {
     if (busy) return;
     setBusy(true);
+    const {data:available,error:checkError}=await db.from("campus_posts").select("id,status,expires_at").eq("id",postId).eq("status","open");
+    if(checkError || !available?.some((p:any)=>p.id===postId && p.status==="open" && (!p.expires_at || Date.parse(p.expires_at)>Date.now()))) {
+      setBusy(false);
+      toast.error("Could not verify availability. Refresh and try again.");
+      await load();
+      return;
+    }
     const { error } = await db.from("campus_post_responses").insert({ post_id: postId, user_id: userId });
     setBusy(false);
     if (error) return toast.error(error.code === "23505" ? "Request already sent" : "Request failed. Please try again.");
@@ -352,7 +369,7 @@ const CampusHub = () => {
     setBusy(true);
     const {data,error} = await db.from("campus_posts").update({
       payload:{...post.payload, accepted:acc}, status:acc.length === seats ? "claimed" : "open"
-    }).eq("id",post.id).eq("status","open").eq("payload",JSON.stringify(post.payload)).select("id");
+    }).eq("id",post.id).eq("status","open").or("expires_at.is.null,expires_at.gt."+new Date().toISOString()).eq("payload",JSON.stringify(post.payload)).select("id");
     setBusy(false);
     if (error || !data?.length) toast.error("Could not confirm. Check availability and retry.");
     else toast.success("Confirmed with " + (names[uid] || "student"));
@@ -421,9 +438,17 @@ const CampusHub = () => {
         </div> : <div className="choices">
           {["",...SPOTS].map(spot=><button key={spot} aria-pressed={spot===sub} onClick={()=>setSub(spot)}>{spot || "All tables"}</button>)}
         </div>}
+        <details className="my-2 rounded-xl bg-muted px-3 text-sm" open={target ? true : undefined}>
+          <summary className="cursor-pointer py-3 font-semibold">Match my time {target && "· within 30 min"}</summary>
+          <label>Closest open {tab==="ride"?"rides":"tables"} first · India time
+            <input className="block w-full min-w-0 rounded-xl p-2 bg-card" type="datetime-local" value={target} onChange={e=>setTarget(e.target.value)}/>
+          </label>
+          <p className="py-2">Only posts with an exact time qualify.</p>
+          {target && <button className="pb-3 text-primary font-semibold" onClick={()=>setTarget("")}>Clear time</button>}
+        </details>
         <div className="flex flex-wrap items-center justify-between gap-2 py-2">
-          <label className="flex items-center gap-2 text-sm font-bold"><input type="checkbox" checked={onlyOpen} onChange={e=>setOnlyOpen(e.target.checked)} className="size-5 accent-primary"/>Open only</label>
-          {tab==="ride" && <select aria-label="Sort rides" className="bg-background py-2 text-sm" value={sort} onChange={e=>setSort(e.target.value)}><option value="new">Newest first</option><option value="cheap">Lowest split</option></select>}
+          <label className="flex items-center gap-2 text-sm font-bold"><input type="checkbox" disabled={!!target} checked={!!target || onlyOpen} onChange={e=>setOnlyOpen(e.target.checked)} className="size-5 accent-primary"/>Open only</label>
+          {tab==="ride" && !target && <select aria-label="Sort rides" className="bg-background py-2 text-sm" value={sort} onChange={e=>setSort(e.target.value)}><option value="new">Newest first</option><option value="cheap">Lowest split</option></select>}
           <Button onClick={()=>openCompose(tab)}><Plus/>{tab==="ride"?"Offer ride":"Start a table"}</Button>
         </div>
         <h2 className="mt-1 text-xl" aria-live="polite">{loading?"Searching…":loadFailed?"Check connection":visible.length+" "+(tab==="ride"?"ride":"table")+(visible.length===1?"":"s")}</h2>
@@ -447,7 +472,7 @@ const CampusHub = () => {
         : visible.length === 0 ? (
           <div className="sm:col-span-2 rounded-2xl bg-muted p-6 text-center">
             <p className="font-bold">{focused?"This post is no longer available.":tab==="ride"?"No rides match this route.":tab==="food"?"No tables here yet.":tab==="mine"?"Your requests and posts will appear here.":"No matching posts."}</p>
-            {!focused && <button className="mt-3 font-bold text-primary" onClick={()=>{setOrigin("");setDestination("");setOnlyOpen(false);setQ("");setSub("");if(tab==="mine")setParams({tab:"all"})}}>Show all</button>}
+            {!focused && <button className="mt-3 font-bold text-primary" onClick={()=>{setOrigin("");setDestination("");setOnlyOpen(false);setTarget("");setQ("");setSub("");if(tab==="mine")setParams({tab:"all"})}}>Show all</button>}
           </div>
         ) : visible.map((p) => {
           const m = MODES[p.kind as Kind];
@@ -544,7 +569,7 @@ const CampusHub = () => {
         })}
       </section>
 
-      <p className="mt-8 flex items-center justify-center gap-1.5 text-xs text-muted-foreground"><Shield className="h-3.5 w-3.5" />Verified NIU students only · Meet in public spots · Close posts anytime</p>
+      <p className="mt-8 flex items-center justify-center gap-1.5 text-xs text-muted-foreground"><Shield className="h-3.5 w-3.5" />Meet in public spots · Verify identities before sharing a ride</p>
 
       {/* Floating create */}
       {!focused && tab!=="ride" && tab!=="food" && <button onClick={() => openCompose(tab !== "all" && tab !== "mine" ? tab : "radar")} aria-label="New ping"
@@ -572,7 +597,7 @@ const CampusHub = () => {
               </>)}
               {composeKind === "food" && (<>
                 <Field label="Which spot?">{SPOTS.slice(0, 5).map((x) => <Chip key={x} k="food" on={d.spot === x} onClick={() => set({ spot: x })}>{x}</Chip>)}</Field>
-                <Field label="When?">{["Right now", "In 15 mins", "1:00 PM", "1:30 PM", "Dinner 8 PM"].map((x) => <Chip key={x} k="food" on={d.when === x} onClick={() => set({ when: x })}>{x}</Chip>)}</Field>
+                <Field label="When? · India time"><Input aria-label="Start time" type="datetime-local" value={d.starts} min={campusInput(Date.now()+60000)} onChange={e=>set({starts:e.target.value})}/><div className="choices">{[15,30,60].map(n=><button type="button" key={n} onClick={()=>set({starts:campusInput(Date.now()+n*60000)})}>In {n} min</button>)}</div></Field>
                 <Field label="Who can join?">{["Anyone", "Girls only", "Boys only"].map((x) => <Chip key={x} k="food" on={d.who === x} onClick={() => set({ who: x })}>{x}</Chip>)}</Field>
                 <Field label="Empty seats">{[1, 2, 3, 4].map((x) => <Chip key={x} k="food" on={d.size === x} onClick={() => set({ size: x })}>{x}</Chip>)}</Field>
               </>)}
@@ -595,7 +620,7 @@ const CampusHub = () => {
               {composeKind === "ride" && (<>
                 <Field label="From">{PLACES.map((x) => <Chip key={x} k="ride" on={d.from === x} onClick={() => set({ from: x })}>{x}</Chip>)}</Field>
                 <Field label="To">{PLACES.map((x) => <Chip key={x} k="ride" on={d.to === x} onClick={() => set({ to: x })}>{x}</Chip>)}</Field>
-                <Field label="When?">{["Right now", "In 30 mins", "Evening 5 PM", "Tonight", "Tomorrow morning"].map((x) => <Chip key={x} k="ride" on={d.when === x} onClick={() => set({ when: x })}>{x}</Chip>)}</Field>
+                <Field label="When? · India time"><Input aria-label="Start time" type="datetime-local" value={d.starts} min={campusInput(Date.now()+60000)} onChange={e=>set({starts:e.target.value})}/><div className="choices">{[15,30,60].map(n=><button type="button" key={n} onClick={()=>set({starts:campusInput(Date.now()+n*60000)})}>In {n} min</button>)}</div></Field>
                 <Field label="Seats free">{[1, 2, 3, 4].map((x) => <Chip key={x} k="ride" on={d.seats === x} onClick={() => set({ seats: x })}>{x}</Chip>)}</Field>
                 <Input inputMode="numeric" placeholder="Total fare (₹) — we'll split it" value={d.fare} onChange={(e) => set({ fare: e.target.value.replace(/\D/g, "") })} />
                 {d.fare && <p className={`text-sm font-bold ${Mode.text}`}>≈ ₹{Math.ceil(Number(d.fare) / (d.seats + 1))} per person</p>}

@@ -11,3 +11,5 @@ assert.deepEqual(ranked([ride,{...food,expires_at:new Date(now).toISOString()}],
 assert.equal(ranked([ride,post("ride"),food],["gig"],now)[1],food);
 assert.equal(ranked([ride,food,gig,post("creator")],["food"],now).length,3);
 assert.deepEqual(rows,[ride,food,gig]);
+assert.equal(ranked(rows,[],now,["food"])[0],food);
+assert.equal(ranked([ride,post("food",6)],[],now,Array(12).fill("food"))[0],ride);

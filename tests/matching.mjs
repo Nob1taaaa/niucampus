@@ -1,0 +1,13 @@
+import assert from "node:assert/strict";
+import {campusInput,campusTime,timedMatches,similarity,revisionDates} from "../src/lib/matching.ts";
+const now=Date.parse("2026-01-01T20:00Z");
+assert.equal(campusInput(now),"2026-01-02T01:30");
+assert.equal(campusTime(campusInput(now)),now);
+const post=(minutes,status="open")=>({status,payload:{startsAt:new Date(now+minutes*60000).toISOString()}});
+const nearest=post(32), edge=post(60);
+assert.deepEqual(timedMatches([edge,post(61),nearest,post(31,"claimed"),{status:"open"},post(-1)],now+30*60000,now),[nearest,edge]);
+assert.deepEqual(timedMatches([post(-1)],now,now),[]);
+assert.deepEqual(revisionDates("2026-01-06",now),["2026-01-02","2026-01-03","2026-01-05"]);
+assert.deepEqual(revisionDates("2026-01-02",now),[]);
+assert.equal(similarity({title:"Lost wallet"},{title:"Found charger"}),0);
+assert.ok(similarity({title:"Lost black wallet"},{title:"Wallet found"})>=2);

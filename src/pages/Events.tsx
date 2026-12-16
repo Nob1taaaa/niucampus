@@ -77,9 +77,11 @@ const EventsPage = () => {
 
   const isPastEvent = (event: Event) => new Date(event.event_date) < new Date(new Date().toDateString());
 
+  const favorites = new Set(events.filter(e=>interestedEvents.has(e.id) && e.category).map(e=>e.category.toLowerCase().trim()));
   const filteredEvents = events
     .filter((event) => {
       const start = new Date(event.event_date);
+      if (period==="For you" && (isPastEvent(event) || interestedEvents.has(event.id) || !favorites.has(event.category?.toLowerCase().trim()))) return false;
       if (period === "Saved" && !interestedEvents.has(event.id)) return false;
       if (period === "Today" && start.toDateString() !== new Date().toDateString()) return false;
       if (period === "Upcoming" && isPastEvent(event)) return false;
@@ -167,7 +169,7 @@ const EventsPage = () => {
       </PageHeader>
 
       <div className="choices mb-2">
-        {["Upcoming","Today","Saved","All"].map(label=><button key={label} aria-pressed={label===period} onClick={()=>setPeriod(label)}>{label}</button>)}
+        {["Upcoming","Today","Saved","For you","All"].map(label=><button key={label} aria-pressed={label===period} onClick={()=>setPeriod(label)}>{label}</button>)}
       </div>
       <section className="mb-6 rounded-2xl border border-primary/12 bg-card/60 backdrop-blur-sm p-3">
         <div className="flex items-center gap-2 rounded-full border border-primary/15 bg-background/60 px-3 py-2">
@@ -187,7 +189,8 @@ const EventsPage = () => {
           <CardContent className="py-12 text-center">
             <p className="text-base font-semibold text-foreground">No events in this view</p>
             <p className="text-sm text-muted-foreground mt-1">Try a different date or clear your search.</p>
-            <Button size="sm" className="mt-4 rounded-full" onClick={() => {setSearch(""); setPeriod("All")}}>Show all events
+            {period==="For you" && <p>Save an event to find upcoming events in the same category.</p>}
+          <Button size="sm" className="mt-4 rounded-full" onClick={() => {setSearch(""); setPeriod("All")}}>Show all events
             </Button>
           </CardContent>
         </Card>

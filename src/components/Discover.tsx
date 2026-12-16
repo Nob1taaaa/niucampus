@@ -47,7 +47,18 @@ export function Activity({userId,term}:{userId:string;term:string}) {
       return Array.isArray(stored) ? stored.filter(k=>Object.prototype.hasOwnProperty.call(topics,k)) : [];
     } catch { return []; }
   });
-  const [personal,setPersonal] = useState(interests.length>0);
+  const historyKey = key+":recent";
+  const [recent,setRecent] = useState<string[]>(()=>{
+    try {
+      const items = JSON.parse(localStorage.getItem(historyKey)||"[]");
+      return Array.isArray(items) ? items.filter(k=>Object.prototype.hasOwnProperty.call(topics,k)).slice(0,12) : [];
+    } catch { return []; }
+  });
+  function remember(items:string[]) {
+    setRecent(items);
+    try { localStorage.setItem(historyKey,JSON.stringify(items)); } catch { setTemporary(true); }
+  }
+  const [personal,setPersonal] = useState(interests.length>0 || recent.length>0);
   const [editing,setEditing] = useState(false);
   const [temporary,setTemporary] = useState(false);
   function toggle(kind:string) {
@@ -62,30 +73,32 @@ export function Activity({userId,term}:{userId:string;term:string}) {
     queryFn: async () => {
       const {data,error} = await supabase.from("campus_posts").select("id,kind,title,location,created_at,expires_at")
         .eq("status","open").or("expires_at.is.null,expires_at.gt."+new Date().toISOString())
-        .order("created_at",{ascending:false}).limit(60);
+        .order("created_at",{ascending:false}).limit(150);
       if(error) throw error;
       return data;
     }
   });
-  const matches = ranked(data || [], personal && !term ? interests : []).filter(p=>[p.title,p.location,p.kind].join(" ").toLowerCase().includes(term)).slice(0,term?8:3);
+  const matches = ranked(data || [], personal && !term ? interests : [], Date.now(), personal && !term ? recent : []).filter(p=>[p.title,p.location,p.kind].join(" ").toLowerCase().includes(term)).slice(0,term?8:3);
   return <section className="mb-6">
     <div className="flex items-center justify-between"><h2 className="text-xl">{term?"Matching posts":"Open on campus"}</h2><Link className="py-3 text-sm font-bold text-primary" to="/campus">View all</Link></div>
     {!term && <>
       <div className="choices">
         <button aria-pressed={!personal} onClick={()=>setPersonal(false)}>Latest</button>
-        <button aria-pressed={personal} onClick={()=>interests.length ? setPersonal(true) : setEditing(true)}>For you</button>
+        <button aria-pressed={personal} onClick={()=>interests.length || recent.length ? setPersonal(true) : setEditing(true)}>For you</button>
         <button aria-expanded={editing} onClick={()=>setEditing(!editing)}>{editing?"Done":"Interests"}</button>
       </div>
       {editing && <div className="my-2 rounded-2xl bg-muted p-4">
         <p className="text-sm">Pick topics to see more of them alongside recent posts. {temporary?"Changes last until you leave.":"Saved on this device."}</p>
         <div className="choices flex-wrap">{Object.entries(topics).map(([k,label])=>
           <button key={k} aria-pressed={interests.includes(k)} onClick={()=>toggle(k)}>{label}</button>)}</div>
+        <p className="mt-2 text-sm">For you also uses the last 12 topics opened here on this device.</p>
+        {!!recent.length && <button className="py-2 text-primary font-bold" onClick={()=>{remember([]);setPersonal(!!interests.length)}}>Clear recent topics</button>}
       </div>}
     </>}
     {isLoading ? <p role="status">Checking for posts…</p> : isError ? <button onClick={()=>refetch()}>Couldn’t load posts. Retry</button> : matches?.length ? matches.map(p=>
-      <Link key={p.id} to={"/campus?tab="+p.kind+"&post="+p.id} className="flex items-center gap-3 border-b py-3">
+      <Link key={p.id} onClick={()=>remember([p.kind,...recent].slice(0,12))} to={"/campus?tab="+p.kind+"&post="+p.id} className="flex items-center gap-3 border-b py-3">
         <Art name={p.kind==="food"?"meal":p.kind} className="w-14"/>
-        <span className="min-w-0 flex-1"><strong className="block truncate">{p.title}</strong><span className="text-sm text-muted-foreground">{p.location || topics[p.kind]}{personal && !term && interests.includes(p.kind) && " · Your interest"}</span></span><ChevronRight className="size-4"/>
+        <span className="min-w-0 flex-1"><strong className="block truncate">{p.title}</strong><span className="text-sm text-muted-foreground">{p.location || topics[p.kind]}{personal && !term && interests.includes(p.kind) && " · Your interest"}{personal && !term && !interests.includes(p.kind) && recent.includes(p.kind) && " · Recently explored"}</span></span><ChevronRight className="size-4"/>
       </Link>) : <p className="rounded-2xl bg-muted p-4 text-sm">{term?"No matching open posts.":"No open posts yet. "}{!term && <Link className="font-bold underline" to="/campus?tab=radar">Start a meetup</Link>}</p>}
   </section>;
 }

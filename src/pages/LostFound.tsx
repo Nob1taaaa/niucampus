@@ -1,3 +1,4 @@
+import { similarity } from "@/lib/matching";
 import { useState, useEffect, FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArchiveRestore, Search, Sparkles } from "lucide-react";
@@ -239,7 +240,12 @@ async function saveSecretAnswer(postId: string, userId: string, answer: string) 
     frame();
   };
 
-  const filteredPosts = posts.filter((post) => {
+  const [matching,setMatching] = useState("");
+  const mine = posts.filter(p=>user && p.user_id===user.id && !p.is_resolved);
+  const reference = mine.find(p=>p.id===matching);
+  const candidates = reference ? posts.filter(p=>p.type!==reference.type && !p.is_resolved && p.user_id!==reference.user_id)
+    .map(p=>({p,score:similarity(reference,p)})).filter(x=>x.score>=2).sort((a,b)=>b.score-a.score).map(x=>x.p) : [];
+  const filteredPosts = reference ? candidates : posts.filter((post) => {
     if (unresolved && post.is_resolved) return false;
     if (activeTab === "lost") return post.type === "lost";
     if (activeTab === "found") return post.type === "found";
@@ -306,6 +312,13 @@ async function saveSecretAnswer(postId: string, userId: string, answer: string) 
         </section>
       )}
 
+      {!!mine.length && <label className="block mb-3 font-semibold">Find possible matches for my post
+        <select className="w-full rounded-xl border bg-card p-3" value={reference?.id||""} onChange={e=>setMatching(e.target.value)}>
+          <option value="">Use normal filters</option>
+          {mine.map(p=><option value={p.id} key={p.id}>{p.title}</option>)}
+        </select>
+        {reference && <span className="block text-sm font-normal">{candidates.length} possible matches by wording and location. Normal filters are paused. Verify ownership before handing anything over.</span>}
+      </label>}
       <label className="mb-3 flex items-center gap-2 py-2 text-sm font-semibold"><input type="checkbox" className="size-5 accent-primary" checked={unresolved} onChange={e=>setUnresolved(e.target.checked)}/>Still missing or unclaimed only</label>
       <section className="mb-4 flex flex-col gap-2.5 rounded-2xl border border-primary/12 bg-card/60 backdrop-blur-sm p-3 text-xs md:flex-row md:items-center md:justify-between md:p-4">
         <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">

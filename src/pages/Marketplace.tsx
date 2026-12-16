@@ -1,3 +1,4 @@
+import { similarity } from "@/lib/matching";
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ShoppingBag, Plus, Search, Package, MessageCircle, Megaphone, ArrowLeft } from "lucide-react";
@@ -53,7 +54,7 @@ const MarketplacePage = () => {
   const [failed,setFailed] = useState(false);
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const [sortBy, setSortBy] = useState<"date" | "price_low" | "price_high">("date");
+  const [sortBy, setSortBy] = useState<"date" | "matches" | "price_low" | "price_high">("date");
   const [isPostOpen, setIsPostOpen] = useState(false);
   const [selectedListing, setSelectedListing] = useState<Listing | null>(null);
   const [activeChatListingId, setActiveChatListingId] = useState<string | null>(null);
@@ -164,6 +165,9 @@ const MarketplacePage = () => {
     try { localStorage.setItem(storageKey, JSON.stringify(next)); }
     catch { toast({title:"Changes will only last until you leave this page."}); }
   };
+  const seeds = listings.filter(l=>saved.includes(l.id)).slice(0,20);
+  const relevance = new Map(listings.map(l=>[l.id,saved.includes(l.id) ? -1 :
+    Math.max(0,...seeds.map(seed=>similarity(l,seed)+Number(seed.category===l.category)))]));
   const filtered = listings.filter(l => {
     if (budget && !l.is_free && Number(l.price)>Number(budget)) return false;
     if (savedOnly && !saved.includes(l.id)) return false;
@@ -177,6 +181,7 @@ const MarketplacePage = () => {
     }
     return true;
   }).sort((a, b) => {
+    if (sortBy === "matches") return relevance.get(b.id)! - relevance.get(a.id)!;
     if (sortBy === "price_low") return a.price - b.price;
     if (sortBy === "price_high") return b.price - a.price;
     return 0;
@@ -256,10 +261,10 @@ const MarketplacePage = () => {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input placeholder="Search items..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9 rounded-xl h-9 text-xs" />
             </div>
-            <div className="flex gap-1.5">
-              {(["date", "price_low", "price_high"] as const).map(s => (
+            <div className="flex flex-wrap gap-1.5">
+              {(["date", "matches", "price_low", "price_high"] as const).map(s => (
                 <button key={s} onClick={() => setSortBy(s)} className={`rounded-full px-3 py-1.5 text-xs min-h-10 font-semibold transition-all border ${sortBy === s ? "bg-primary text-primary-foreground border-primary" : "bg-card/60 text-muted-foreground border-border/40 hover:border-primary/30"}`}>
-                  {s === "date" ? "Latest" : s === "price_low" ? "₹ Low" : "₹ High"}
+                  {s === "date" ? "Latest" : s==="matches" ? "For you" : s === "price_low" ? "₹ Low" : "₹ High"}
                 </button>
               ))}
             </div>
@@ -271,6 +276,7 @@ const MarketplacePage = () => {
             </label>
             <button className="p-2 text-sm font-bold text-primary" onClick={()=>{setBudget("");setSearch("");setSelectedCategory(null);setSortBy("date");setSavedOnly(false)}}>Clear filters</button>
           </div>
+          {sortBy==="matches" && <p className="text-sm text-muted-foreground">{savedOnly ? "Turn off Saved to discover similar items." : seeds.length ? "Similar titles and categories to your saved items appear first." : "Save an available listing to personalize this order."}</p>}
           <h2 aria-live="polite" className="text-xl">{savedOnly?"Saved listings":"Browse listings"}{!loading && !failed && " · "+filtered.length}</h2>
           {failed ? <Button onClick={loadListings}>Retry loading listings</Button> : loading ? (
             <div className="grid gap-3 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
