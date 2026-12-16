@@ -89,11 +89,11 @@ const Index = () => {
       {term ? <section>
         <h1 className="text-2xl">Search results</h1>
         {matches.map(t => <TileCard key={t.to} t={t} />)}
-        {user && <Activity userId={user.id} term={term}/>}
+        {user && <Activity key={user.id} userId={user.id} term={term}/>}
         {!matches.length && <p role="status" className="mt-5">No matching shortcuts. Try “ride” or “notes”.</p>}
       </section> : <>
         <Spotlight/>
-        {user && <Activity userId={user.id} term=""/>}
+        {user && <Activity key={user.id} userId={user.id} term=""/>}
         <section className="mb-8">
           <h2 className="mb-2 text-2xl">Explore NIU</h2>
           <div className="choices">

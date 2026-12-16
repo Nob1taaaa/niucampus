@@ -1,0 +1,13 @@
+import assert from "node:assert/strict";
+import { ranked } from "../src/lib/discovery.ts";
+const now = Date.now();
+const post = (kind,hours=0) => ({kind,created_at:new Date(now-hours*3600000).toISOString(),expires_at:null});
+const ride=post("ride"), food=post("food",1), gig=post("gig",2);
+const rows=[ride,food,gig];
+assert.deepEqual(ranked(rows,[],now),rows);
+assert.equal(ranked(rows,["food"],now)[0],food);
+assert.equal(ranked([ride,post("food",8)],["food"],now)[0],ride);
+assert.deepEqual(ranked([ride,{...food,expires_at:new Date(now).toISOString()}],["food"],now),[ride]);
+assert.equal(ranked([ride,post("ride"),food],["gig"],now)[1],food);
+assert.equal(ranked([ride,food,gig,post("creator")],["food"],now).length,3);
+assert.deepEqual(rows,[ride,food,gig]);
