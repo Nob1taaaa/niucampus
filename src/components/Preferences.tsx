@@ -76,8 +76,7 @@ export function Preferences({label}:{label?:string}) {
         <fieldset key={field}><legend className="font-bold">{title}</legend>
           <div className="choices flex-wrap">{options.map(option=><button key={option} aria-pressed={prefs[field]===option} onClick={()=>change({[field]:option})}>{option}</button>)}</div>
         </fieldset>)}
-      <StickerPicker label="Home sticker" value={prefs.sticker} onChange={sticker=>change({sticker,compact:false})}/>
-      {prefs.compact && <p className="text-xs text-muted-foreground">Choosing a sticker turns off compact mode.</p>}
+      <StickerPicker label="Home sticker" value={prefs.sticker} onChange={sticker=>change({sticker})}/>
       <fieldset><legend className="font-bold">Home shortcuts</legend>
         <p className="mb-2 text-sm text-muted-foreground">Choosing a pinned service swaps its position.</p>
         <div className="grid grid-cols-2 gap-2">{prefs.pins.map((id,i)=>

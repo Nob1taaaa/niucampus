@@ -224,7 +224,7 @@ body, .font-serif, .font-sans {font-family: -apple-system,BlinkMacSystemFont,"In
 body {background-image:none}
 h1,h2,h3 {letter-spacing:-.04em; text-wrap:balance}
 h1 {font-weight:850}
-.campus-art {background:white url('/campus-ink.webp') no-repeat; background-size:400% 400%; display:block; aspect-ratio:1; flex:none; border-radius:20%;mix-blend-mode:multiply}
+.campus-art {background:white;position:relative;overflow:hidden; display:block; aspect-ratio:1; flex:none; border-radius:20%;mix-blend-mode:multiply}
 .dark .campus-art {mix-blend-mode:normal}
 #root .shadow-lg, #root .shadow-xl {box-shadow:0 3px 12px #18181b0a}
 #root [role=tablist] {background:hsl(var(--muted));border-radius:18px}
@@ -344,8 +344,9 @@ body, .font-serif, .font-sans {
 .shortcut .campus-art {border-radius:0}
 .dark .shortcut .campus-art {border-radius:25%}
 .compact .section-cover,.compact .spotlight {padding:.85rem 1rem}
-.compact :is(.section-cover,.spotlight,.shortcut) .campus-art {display:none}
-.compact .spotlight>div {width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem}
+.compact .shortcut .campus-art {width:2.75rem}
+.compact :is(.section-cover,.spotlight) .campus-art {width:clamp(4rem,23vw,7rem)}
+.compact .spotlight>div {flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem}
 .compact .spotlight h1 {font-size:1.4rem}
 .compact .spotlight .bg-primary {margin-top:0}
 .compact .shortcut {border:1px solid hsl(var(--border));justify-content:center;min-height:44px}
