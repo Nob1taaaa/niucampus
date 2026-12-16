@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import confetti from "canvas-confetti";
+import confetti from "@/lib/celebrate";
 import { Heart, X, Star, RotateCcw, Loader2, Flag } from "lucide-react";
 import { db, CrushProfile, LOOKING } from "./shared";
 import ProfileCard from "./ProfileCard";

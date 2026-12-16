@@ -1,5 +1,5 @@
 import { useNavigate, useLocation } from "react-router-dom";
-import { Home, UserRound, Radio, ShoppingBag, FileText, UsersRound } from "lucide-react";
+import { Home, UserRound, Radio, ShoppingBag, UsersRound } from "lucide-react";
 
 const prefetchMap: Record<string, () => void> = {
   "/": () => import("@/pages/Index"),
@@ -17,7 +17,6 @@ const tabs = [
   { path: "/", label: "Home", icon: Home },
   { path: "/campus", label: "Campus", icon: Radio },
   { path: "/marketplace", label: "Bazaar", icon: ShoppingBag },
-  { path: "/materials", label: "Study", icon: FileText },
   { path: "/crush", label: "Connect", icon: UsersRound },
   { path: "/you", label: "You", icon: UserRound },
 ];
@@ -27,14 +26,15 @@ const MobileBottomNav = () => {
   const location = useLocation();
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-border/50 bg-background/90 backdrop-blur-xl lg:hidden safe-area-bottom">
-      <div className="grid grid-cols-6 gap-0">
+    <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-border/50 bg-background lg:hidden safe-area-bottom">
+      <div className="grid grid-cols-5 gap-0">
         {tabs.map((tab) => {
           const Icon = tab.icon;
-          const active = location.pathname === tab.path;
+          const campusPages = ["/materials","/study-groups","/planner","/trivia","/qa","/lost-found","/events"];
+          const active = location.pathname === tab.path || (tab.path==="/campus" && campusPages.includes(location.pathname));
           return (
             <button
-              key={tab.path}
+              key={tab.path} aria-current={active ? "page" : undefined}
               onClick={() => navigate(tab.path)}
               onTouchStart={() => prefetchMap[tab.path]?.()}
               className={`relative flex flex-col items-center gap-0.5 py-3 min-w-0 text-[11px] sm:text-xs font-medium transition-colors ${

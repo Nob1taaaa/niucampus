@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import confetti from "canvas-confetti";
+import confetti from "@/lib/celebrate";
 import { Heart, Loader2, Lock, X, Copy, Shuffle, ShieldCheck, Sparkles, EyeOff } from "lucide-react";
 
 const db = supabase as any;
@@ -117,7 +117,7 @@ const CrushVault = () => {
   if (ready && !userId) {
     return (
       <div className="mx-auto max-w-xl px-4 py-16 text-center">
-        <Heart className="mx-auto h-12 w-12 text-[hsl(var(--mode-borrow))]" />
+        <Heart className="mx-auto h-12 w-12 text-[hsl(var(--primary))]" />
         <h1 className="mt-3 font-serif text-3xl font-bold">Secret Crush Vault</h1>
         <p className="mt-2 text-muted-foreground">Sign in to open your private vault.</p>
         <Button className="mt-6 rounded-2xl" onClick={() => navigate("/auth")}>Sign in</Button>
@@ -126,10 +126,9 @@ const CrushVault = () => {
   }
 
   return (
-    <div style={{ ["--tone" as any]: "var(--mode-borrow)" }}>
+    <div style={{ ["--tone" as any]: "var(--primary)" }}>
       {/* Hero */}
       <div className="relative overflow-hidden rounded-3xl border border-[hsl(var(--tone)/0.3)] bg-card/80 p-6 text-center backdrop-blur-xl">
-        <div className="pointer-events-none absolute -top-16 left-1/2 h-48 w-48 -translate-x-1/2 rounded-full bg-[hsl(var(--tone)/0.25)] blur-[70px]" />
         <div className="relative">
           <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[hsl(var(--tone)/0.15)]">
             <Heart className="h-8 w-8 animate-pulse fill-[hsl(var(--tone))] text-[hsl(var(--tone))]" />
@@ -287,14 +286,14 @@ const CrushVault = () => {
           <DialogTitle className="sr-only">It's a match</DialogTitle>
           <div className="mx-auto flex items-center justify-center -space-x-3">
             <div className="grid h-16 w-16 place-items-center rounded-full border-4 border-background bg-primary text-lg font-bold text-primary-foreground">{initials(myName || "You")}</div>
-            <div className="grid h-16 w-16 place-items-center rounded-full border-4 border-background bg-[hsl(var(--mode-borrow))] text-lg font-bold text-primary-foreground">{initials(matchModal?.name || "?")}</div>
+            <div className="grid h-16 w-16 place-items-center rounded-full border-4 border-background bg-[hsl(var(--primary))] text-lg font-bold text-primary-foreground">{initials(matchModal?.name || "?")}</div>
           </div>
           <p className="mt-3 font-serif text-3xl font-extrabold">It's a match! 💘</p>
           <p className="text-sm text-muted-foreground">You and <b>{matchModal?.name}</b> picked each other.</p>
           <div className="mt-4 rounded-2xl bg-muted/50 p-3 text-sm">{OPENERS[opener]}</div>
           <div className="mt-3 flex gap-2">
             <Button variant="outline" className="flex-1 rounded-2xl" onClick={() => setOpener((o) => (o + 1) % OPENERS.length)}><Shuffle className="mr-1.5 h-4 w-4" />Another</Button>
-            <Button className="flex-1 rounded-2xl bg-[hsl(var(--mode-borrow))] text-primary-foreground hover:opacity-90" onClick={() => copy(OPENERS[opener])}><Copy className="mr-1.5 h-4 w-4" />Copy</Button>
+            <Button className="flex-1 rounded-2xl bg-[hsl(var(--primary))] text-primary-foreground hover:opacity-90" onClick={() => copy(OPENERS[opener])}><Copy className="mr-1.5 h-4 w-4" />Copy</Button>
           </div>
         </DialogContent>
       </Dialog>

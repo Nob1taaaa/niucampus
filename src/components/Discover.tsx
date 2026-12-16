@@ -1,3 +1,4 @@
+import { services, usePreferences } from "./Preferences";
 import { ranked, topics } from "@/lib/discovery";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -7,17 +8,16 @@ import { supabase } from "@/integrations/supabase/client";
 import Art from "./Art";
 
 const features = [
-  {label:"Campus", title:"What’s on at NIU?", action:"Explore campus", art:"radar", to:"/campus"},
+  {label:"Campus", title:"What’s on at NIU?", action:"Explore campus", art:"backpack", to:"/campus"},
   {label:"Lunch", title:"Who’s up for lunch?", action:"Find a table", art:"food", to:"/campus?tab=food"},
   {label:"Travel", title:"Split the ride home.", action:"Find a ride", art:"ride", to:"/campus?tab=ride"},
   {label:"Shop", title:"Buy less. Reuse more.", action:"Browse Bazaar", art:"marketplace", to:"/marketplace"},
   {label:"Study", title:"One topic at a time.", action:"Plan a session", art:"planner", to:"/planner"},
 ];
-const shortcuts = [
-  ["Rides","ride","/campus?tab=ride"],["Events","events","/events"],["Bazaar","marketplace","/marketplace"],["Study","materials","/materials"]
-];
-
-export function Spotlight() {
+export function Spotlight({name}:{name?:string}) {
+  const {pins}=usePreferences();
+  const shortcuts=pins.map(id=>services.find(s=>s[1]===id)!);
+  const first=typeof name==="string" ? name.trim().split(/\s+/)[0] : "";
   const [index,setIndex] = useState(0);
   const item = features[index];
   return <>
@@ -25,15 +25,15 @@ export function Spotlight() {
       {features.map((f,i)=><button key={f.label} data-section={f.art} aria-pressed={index===i} onClick={()=>setIndex(i)}>{f.label}</button>)}
     </div>
     <Link data-section={item.art} key={item.art} to={item.to} className="spotlight arrive flex items-center justify-between overflow-hidden rounded-[26px] p-4 sm:px-10">
-      <div className="w-[55%]">
-        <h1 className="text-[clamp(1.6rem,7.6vw,3.85rem)] leading-[1.04]">{item.title}</h1>
+      <div className="w-[54%] min-w-0 [overflow-wrap:anywhere]">
+        <h1 className="text-[clamp(1.6rem,7.6vw,3.85rem)] leading-[1.04]">{index===0 && first ? "Hey, "+first+"!" : item.title}</h1>
         <span className="mt-5 inline-flex items-center gap-1 rounded-full bg-primary text-white px-3 py-3 text-sm font-extrabold shadow-sm sm:px-5">{item.action}<ArrowUpRight className="size-4"/></span>
       </div>
-      <Art name={item.art} className="w-[45%] max-w-64 !mix-blend-multiply"/>
+      <Art name={item.art} className="w-[46%] max-w-64 !mix-blend-multiply"/>
     </Link>
-    <nav aria-label="Shortcuts" className="my-5 grid grid-cols-4 gap-2">
-      {shortcuts.map(([title,art,to])=><Link key={to} data-section={art} to={to} className="section-link flex flex-col items-center rounded-2xl py-2 gap-1 text-sm font-bold">
-        <Art name={art} className="w-3/4 max-w-20"/>{title}
+    <nav aria-label="Shortcuts" className="my-3 grid grid-cols-4 gap-2">
+      {shortcuts.map(([title,art,to])=><Link key={to} data-section={art} to={to} className="shortcut flex flex-col items-center rounded-2xl py-2 gap-1 text-sm font-bold">
+        <Art name={art} className="w-full max-w-20"/>{title}
       </Link>)}
     </nav>
   </>;
@@ -80,7 +80,7 @@ export function Activity({userId,term}:{userId:string;term:string}) {
   });
   const matches = ranked(data || [], personal && !term ? interests : [], Date.now(), personal && !term ? recent : []).filter(p=>[p.title,p.location,p.kind].join(" ").toLowerCase().includes(term)).slice(0,term?8:3);
   return <section className="mb-6">
-    <div className="flex items-center justify-between"><h2 className="text-xl">{term?"Matching posts":"Open on campus"}</h2><Link className="py-3 text-sm font-bold text-primary" to="/campus">View all</Link></div>
+    <div className="flex items-center justify-between"><h2 className="text-xl">{term?"Matching posts":"Up next on campus"}</h2><Link className="py-3 text-sm font-bold text-primary" to="/campus">View all</Link></div>
     {!term && <>
       <div className="choices">
         <button aria-pressed={!personal} onClick={()=>setPersonal(false)}>Latest</button>

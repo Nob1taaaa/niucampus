@@ -1,3 +1,4 @@
+import { ChatStream, Composer, useDraft } from "@/components/ChatTools";
 import { useState, useEffect, useRef } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -29,27 +30,35 @@ interface PrivateChatProps {
 const PrivateChat = ({ open, onOpenChange, chatId, userId, postTitle, onItemReturned }: PrivateChatProps) => {
   const { toast } = useToast();
   const [messages, setMessages] = useState<Message[]>([]);
-  const [newMessage, setNewMessage] = useState("");
+  const [newMessage, setNewMessage, clearSent] = useDraft(`lost:${userId}:${chatId}`);
+  const [sendFailed,setSendFailed]=useState(false);
   const [sending, setSending] = useState(false);
   const [showMeetup, setShowMeetup] = useState(false);
   const [meetupLocation, setMeetupLocation] = useState("");
   const [meetupTime, setMeetupTime] = useState("");
   const [pendingIds, setPendingIds] = useState<Set<string>>(new Set());
-  const scrollRef = useRef<HTMLDivElement>(null);
+
 
   useEffect(() => {
     if (!open || !chatId) return;
-    loadMessages();
+    let active=true;
+    setMessages([]);
+    supabase.from("lost_found_messages").select("*").eq("chat_id",chatId).order("created_at").then(({data,error})=>{
+      if(!active) return;
+      if(error) toast({title:"Couldn’t load messages",description:"Reopen this chat to retry.",variant:"destructive"});
+      if(data) setMessages(prev=>[...data,...prev.filter(m=>!data.some(d=>d.id===m.id))]);
+    });
 
     const channel = supabase
       .channel(`chat-${chatId}`)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "lost_found_messages", filter: `chat_id=eq.${chatId}` },
         (payload) => {
+          if(!active) return;
           const newMsg = payload.new as Message;
           setMessages((prev) => {
             // Avoid duplicates from optimistic updates
             if (prev.some((m) => m.id === newMsg.id)) return prev;
-            return [...prev.filter((m) => !m.id.startsWith("pending-")), newMsg];
+            return [...prev, newMsg];
           });
           // Remove from pending
           setPendingIds((prev) => {
@@ -61,20 +70,14 @@ const PrivateChat = ({ open, onOpenChange, chatId, userId, postTitle, onItemRetu
       )
       .subscribe();
 
-    return () => { supabase.removeChannel(channel); };
+    return () => { active=false; supabase.removeChannel(channel); };
   }, [open, chatId]);
 
-  useEffect(() => {
-    scrollRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
 
-  const loadMessages = async () => {
-    const { data } = await supabase.from("lost_found_messages").select("*").eq("chat_id", chatId).order("created_at", { ascending: true });
-    if (data) setMessages(data);
-  };
 
   const sendMessage = async (content: string, type = "text", metadata: any = null) => {
-    if (!content.trim()) return;
+    if (sending || !content.trim()) return;
+    setSendFailed(false);
     setSending(true);
 
     // Moderate chat messages (skip system messages like return confirmations)
@@ -99,7 +102,7 @@ const PrivateChat = ({ open, onOpenChange, chatId, userId, postTitle, onItemRetu
     };
     setMessages((prev) => [...prev, optimisticMsg]);
     setPendingIds((prev) => new Set(prev).add(tempId));
-    setNewMessage("");
+
 
     try {
       const { data, error } = await supabase.from("lost_found_messages").insert({
@@ -112,12 +115,14 @@ const PrivateChat = ({ open, onOpenChange, chatId, userId, postTitle, onItemRetu
       if (error) throw error;
 
       // Replace optimistic message with real one
-      setMessages((prev) => prev.map((m) => m.id === tempId ? data : m));
+      if(type==="text") clearSent();
+      setMessages(prev=>prev.some(m=>m.id===data.id) ? prev.filter(m=>m.id!==tempId) : prev.map(m=>m.id===tempId ? data : m));
       setPendingIds((prev) => {
         const next = new Set(prev);
         next.delete(tempId);
         return next;
       });
+      return true;
     } catch (error: any) {
       // Remove failed optimistic message
       setMessages((prev) => prev.filter((m) => m.id !== tempId));
@@ -126,7 +131,7 @@ const PrivateChat = ({ open, onOpenChange, chatId, userId, postTitle, onItemRetu
         next.delete(tempId);
         return next;
       });
-      toast({ variant: "destructive", title: "Failed to send", description: "Please try again." });
+      setSendFailed(true);
     } finally {
       setSending(false);
     }
@@ -155,8 +160,8 @@ const PrivateChat = ({ open, onOpenChange, chatId, userId, postTitle, onItemRetu
   };
 
   const handleItemReturned = async () => {
-    await sendMessage("✅ I confirm the item has been returned! 🎉", "return_confirmation");
-    onItemReturned();
+    const confirmed = await sendMessage("✅ I confirm the item has been returned! 🎉", "return_confirmation");
+    if(confirmed) onItemReturned();
   };
 
   return (
@@ -171,7 +176,7 @@ const PrivateChat = ({ open, onOpenChange, chatId, userId, postTitle, onItemRetu
         </DialogHeader>
 
         {/* Messages */}
-        <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2 min-h-[200px] max-h-[400px]">
+        <ChatStream lastId={messages[messages.length-1]?.id} mine={messages[messages.length-1]?.sender_id===userId} extra="min-h-[150px] max-h-[400px]">
           {messages.length === 0 && (
             <div className="text-center py-8 space-y-2">
               <div className="mx-auto h-12 w-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center">
@@ -215,8 +220,8 @@ const PrivateChat = ({ open, onOpenChange, chatId, userId, postTitle, onItemRetu
               </div>
             );
           })}
-          <div ref={scrollRef} />
-        </div>
+          </ChatStream>
+        {sendFailed && <p role="alert" className="text-sm text-destructive px-3">Message not sent. Check your connection and try again.</p>}
 
         {/* Meetup form */}
         {showMeetup && (
@@ -248,17 +253,8 @@ const PrivateChat = ({ open, onOpenChange, chatId, userId, postTitle, onItemRetu
                 ✅
               </Button>
             </div>
-            <Input
-              value={newMessage}
-              onChange={(e) => setNewMessage(e.target.value)}
-              placeholder="Type a message..."
-              className="flex-1 h-9 text-xs rounded-xl border-primary/15"
-              onFocus={(e) => {
-                setTimeout(() => e.target.scrollIntoView({ behavior: "smooth", block: "center" }), 300);
-              }}
-              onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(newMessage); } }}
-            />
-            <Button type="button" size="sm" className="h-9 w-9 rounded-xl bg-gradient-to-r from-primary to-primary/80 p-0" onClick={() => sendMessage(newMessage)} disabled={sending || !newMessage.trim()}>
+            <Composer value={newMessage} update={setNewMessage} send={()=>sendMessage(newMessage)} disabled={sending} limit={2000}/>
+            <Button type="button" size="sm" className="h-9 w-9 rounded-xl bg-gradient-to-r from-primary to-primary/80 p-0" aria-label="Send message" onClick={() => sendMessage(newMessage)} disabled={sending || !newMessage.trim()}>
               {sending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
             </Button>
           </div>

@@ -1,8 +1,8 @@
 import { campusInput, campusLabel, campusTime, timedMatches } from "@/lib/matching";
 import Art from "@/components/Art";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import confetti from "canvas-confetti";
+import confetti from "@/lib/celebrate";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -226,6 +226,12 @@ const CampusHub = () => {
   const [names, setNames] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const tabsRef=useRef<HTMLDivElement>(null);
+  useEffect(()=>{
+    const row=tabsRef.current;
+    const active=row?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if(row && active) row.scrollLeft+=active.getBoundingClientRect().left-row.getBoundingClientRect().left-(row.clientWidth-active.offsetWidth)/2;
+  },[tab,userId]);
   const focused = params.get("post");
   const [origin,setOrigin] = useState("");
   const [destination,setDestination] = useState("");
@@ -411,7 +417,7 @@ const CampusHub = () => {
 
   return (
     <div className="mx-auto max-w-5xl px-3 pb-24 pt-4 sm:px-4 md:px-6 md:pt-8">
-      <div className="choices mb-2">
+      <div ref={tabsRef} className="choices mb-2">
         {(["all", "mine", ...KINDS] as const).map(k =>
           <button key={k} data-section={k} aria-pressed={tab===k} onClick={()=>setParams({tab:k})}>
             {k==="all"?"Campus":k==="mine"?"My activity":MODES[k].label}
@@ -422,7 +428,7 @@ const CampusHub = () => {
         <div className="section-cover flex items-center justify-between">
           <div><h1 className="text-4xl">{tab==="ride"?"Ride share":"Food Buddy"}</h1>
             <p className="mt-2 text-sm text-muted-foreground">{tab==="ride"?"Find someone going your way.":"Pick a spot and meet over a meal."}</p></div>
-          <Art name={tab==="ride"?"ride":"meal"} className="w-20 sm:w-36"/>
+          <Art name={tab==="ride"?"ride":"meal"} className="w-[40%] max-w-48"/>
         </div>
         {tab==="ride" ? <div className="my-2 flex items-center gap-2 rounded-2xl border bg-card px-4 py-1">
           <div className="min-w-0 flex-1">
@@ -635,7 +641,7 @@ const CampusHub = () => {
         </DrawerContent>
       </Drawer>
       {chat && userId && (
-        <CampusChat
+        <CampusChat key={chat.post.id+chat.responderId}
           open={!!chat}
           onOpenChange={(v) => { if (!v) setChat(null); }}
           postId={chat.post.id}

@@ -5,6 +5,7 @@ import { UserRound, LogOut, Home, CalendarDays, ShoppingBag, HelpCircle, BookOpe
 import { supabase } from "@/integrations/supabase/client";
 import { User } from "@supabase/supabase-js";
 
+import { Preferences } from "./Preferences";
 import NotificationBell from "./NotificationBell";
 
 // Prefetch page chunks on hover for instant navigation
@@ -59,10 +60,10 @@ const Navbar = () => {
   const isActive = (path: string) => location.pathname === path;
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border/40 bg-background/70 backdrop-blur-2xl supports-[backdrop-filter]:bg-background/60">
+    <header className="sticky top-0 z-30 border-b border-border/40 bg-background">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
         <button onClick={() => navigate("/")} className="flex shrink-0 items-center gap-2 text-lg font-black tracking-tight">
-          <span className="grid size-8 -skew-x-12 place-items-center rounded-lg bg-[#122342] text-xl text-white">N</span> NIU Campus
+          <span className="brand-initial">N<sup>★</sup></span><span className="border-l pl-2">NIU Campus</span>
         </button>
         {/* Desktop nav links */}
         <nav className="hidden lg:flex items-center gap-0.5">
@@ -80,7 +81,7 @@ const Navbar = () => {
                     : "text-muted-foreground hover:text-foreground hover:bg-muted/30"
                 }`}
               >
-                <Icon className="h-3.5 w-3.5" />
+                <Icon className="hidden xl:block h-3.5 w-3.5" />
                 {link.label}
                 {active && (
                   <span className="absolute -bottom-[13px] left-1/2 -translate-x-1/2 h-0.5 w-6 rounded-full bg-primary" />
@@ -92,10 +93,11 @@ const Navbar = () => {
 
         {/* Right side */}
         <div className="flex items-center gap-1.5">
+          <Preferences/>
           {user ? (
             <>
               <NotificationBell userId={user.id} />
-              <div className="hidden h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-primary to-accent-foreground text-[0.65rem] font-bold text-primary-foreground md:flex ring-2 ring-primary/20">
+              <div className="hidden h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-primary to-accent-foreground text-[0.65rem] font-bold text-primary-foreground xl:flex ring-2 ring-primary/20">
                 {user.email?.charAt(0).toUpperCase()}
               </div>
               <Button
@@ -105,7 +107,7 @@ const Navbar = () => {
                 onClick={handleSignOut}
                 title="Sign out"
               >
-                <LogOut className="h-3.5 w-3.5" />
+                <LogOut className=" h-3.5 w-3.5" />
               </Button>
             </>
           ) : (

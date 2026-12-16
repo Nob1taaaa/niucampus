@@ -18,7 +18,7 @@ import ClaimsPanel from "@/components/lost-found/ClaimsPanel";
 import PrivateChat from "@/components/lost-found/PrivateChat";
 import MatchNotification from "@/components/lost-found/MatchNotification";
 import ReunionFeed from "@/components/lost-found/ReunionFeed";
-import confetti from "canvas-confetti";
+import confetti from "@/lib/celebrate";
 import { moderateContent } from "@/lib/moderation";
 import LostFoundSkeleton from "@/components/skeletons/LostFoundSkeleton";
 
@@ -451,7 +451,7 @@ async function saveSecretAnswer(postId: string, userId: string, answer: string) 
         />
       )}
 
-      <PrivateChat
+      <PrivateChat key={activeChatId}
         open={chatOpen}
         onOpenChange={setChatOpen}
         chatId={activeChatId}

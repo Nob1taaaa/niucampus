@@ -1,3 +1,4 @@
+import { Preferences } from "@/components/Preferences";
 import TodayTasks from "@/components/TodayTasks";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -15,7 +16,7 @@ export default function Account() {
   }, []);
   if (user === undefined) return <p className="p-8 text-center">Loading account…</p>;
   return <main className="mx-auto max-w-2xl px-4 py-6">
-    <h1 className="mb-5 text-4xl">You</h1>
+    <div className="flex items-center justify-between mb-5"><h1 className="text-4xl">You</h1><Preferences label="Customize"/></div>
     {user ? <>
       <PersonalDashboard user={user} />
       <TodayTasks key={user.id} userId={user.id} compact/>

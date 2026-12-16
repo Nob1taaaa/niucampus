@@ -224,7 +224,7 @@ body, .font-serif, .font-sans {font-family: -apple-system,BlinkMacSystemFont,"In
 body {background-image:none}
 h1,h2,h3 {letter-spacing:-.04em; text-wrap:balance}
 h1 {font-weight:850}
-.campus-art {background:white url('/campus-art.webp') no-repeat; background-size:400% 400%; display:block; aspect-ratio:1; flex:none; border-radius:20%;mix-blend-mode:multiply}
+.campus-art {background:white url('/campus-ink.webp') no-repeat; background-size:400% 400%; display:block; aspect-ratio:1; flex:none; border-radius:20%;mix-blend-mode:multiply}
 .dark .campus-art {mix-blend-mode:normal}
 #root .shadow-lg, #root .shadow-xl {box-shadow:0 3px 12px #18181b0a}
 #root [role=tablist] {background:hsl(var(--muted));border-radius:18px}
@@ -270,12 +270,12 @@ body, .font-serif, .font-sans {
 }
 [data-section=radar], [data-section=home] {--wash:#dfe9ff}
 [data-section=food] {--primary:var(--mode-food);--wash:#ffead9}
-[data-section=ride] {--primary:var(--mode-ride);--wash:#d4f4ed}
+[data-section=ride] {--primary:var(--mode-ride);--wash:#e1edff}
 [data-section=marketplace] {--primary:258 58% 46%;--wash:#ede7ff}
 [data-section=materials],[data-section=planner],[data-section=study-groups] {--primary:202 92% 32%;--wash:#dcf3ff}
 [data-section=events] {--primary:316 52% 36%;--wash:#f9e9f4}
 [data-section=borrow],[data-section=lost-found] {--primary:var(--mode-borrow);--wash:#fff0d3}
-[data-section=gig] {--primary:var(--mode-gig);--wash:#e3f6ea}
+[data-section=gig] {--primary:var(--mode-gig);--wash:#e9efff}
 [data-section=creator],[data-section=qa] {--primary:var(--mode-creator);--wash:#f2eafd}
 [data-section=crush] {--primary:343 69% 38%;--wash:#ffe8ed}
 [data-section=trivia] {--primary:29 90% 30%;--wash:#ffefc5}
@@ -309,3 +309,62 @@ body, .font-serif, .font-sans {
 .dark .text-mode-creator {color:#d6b0ff}
 .dark .text-mode-borrow {color:#ffd28a}
 .dark .text-mode-radar {color:#acc8ff}
+
+/* NIU Campus illustrated edition */
+:root:not(.dark) {
+  --background: 40 33% 99%;
+  --foreground: 236 69% 12%;
+  --muted: 232 14% 96%;
+  --border: 233 18% 89%;
+}
+.dark {color-scheme: dark}
+:root[data-accent=Blue] {--ink-action:230 98% 46%}
+:root[data-accent=Violet] {--ink-action:258 68% 45%}
+:root:is([data-accent=Blue],[data-accent=Violet]):is([data-section]),
+:root:is([data-accent=Blue],[data-accent=Violet]) [data-section] {
+  --primary:var(--ink-action);
+}
+.brand-initial {
+  font:italic 900 2rem/1 Georgia,serif;
+  color:hsl(var(--primary));position:relative;padding-right:.45rem;
+}
+.dark .brand-initial {color:#b9caff}
+.brand-initial sup {position:absolute;top:.45rem;right:0;color:#ffbb00;font:normal .78rem/1 sans-serif}
+[data-section=backpack],[data-section=planner] {--wash:#fff1af}
+[data-section=marketplace] {--wash:#dbe0ff}
+[data-section=crush],[data-section=events] {--wash:#ecdcff}
+[data-section=ride],[data-section=lost-found] {--wash:#e1edff}
+[data-section=food],[data-section=gig] {--wash:#ffe0cb}
+.section-cover h1,.section-link.connect-link {color:hsl(var(--foreground))}
+.section-cover,.spotlight {border-radius:1.45rem;box-shadow:none}
+.spotlight[data-section=backpack] span.bg-primary {background:#0b0d35}
+.spotlight span.bg-primary {border-radius:1rem}
+.shortcut {transition:transform .18s ease}
+.shortcut:hover {transform:translateY(-3px)}
+.shortcut .campus-art {border-radius:0}
+.dark .shortcut .campus-art {border-radius:25%}
+.compact .section-cover,.compact .spotlight {padding:.85rem 1rem}
+.compact :is(.section-cover,.spotlight,.shortcut) .campus-art {display:none}
+.compact .spotlight>div {width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem}
+.compact .spotlight h1 {font-size:1.4rem}
+.compact .spotlight .bg-primary {margin-top:0}
+.compact .shortcut {border:1px solid hsl(var(--border));justify-content:center;min-height:44px}
+.calm *,.calm *::before,.calm *::after {animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+@media (max-width:360px){
+  header.sticky>div {padding-inline:.5rem}
+  header.sticky>div>button {font-size:.94rem;gap:.25rem}
+  .spotlight {padding:.75rem}
+  .spotlight span.bg-primary {font-size:.75rem;padding-inline:.5rem}
+}
+
+/* Keep public surfaces crisp. Private vault redaction remains independent. */
+[class*="backdrop-blur"] {backdrop-filter:none;-webkit-backdrop-filter:none}
+.absolute.rounded-full:is(.blur-3xl,.blur-2xl) {display:none}
+.chat-stream {overflow-wrap:anywhere;overflow-anchor:none;overscroll-behavior:contain}
+.chat-stream [class*="max-w-["] {white-space:pre-wrap;font-size:.96rem;line-height:1.45}
+.chat-stream [class*="text-[0."] {font-size:.72rem}
+.chat-stream .bg-primary [class*="text-primary-foreground"] {color:white}
+.chat-stream .rounded-bl-md {background:hsl(var(--muted))}
+button[aria-label="Send message"] {width:44px;height:44px;flex-shrink:0;background:hsl(var(--primary));color:white;border-radius:16px}
+.chat-stream .bg-primary {background:hsl(var(--primary))}
+@media (max-width:360px){.highlights button {padding-inline:5px;font-size:11px}}

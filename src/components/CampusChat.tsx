@@ -1,7 +1,8 @@
+import { ChatStream, Composer, useDraft } from "@/components/ChatTools";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
-import { Input } from "@/components/ui/input";
+
 import { Button } from "@/components/ui/button";
 import { Loader2, Send } from "lucide-react";
 import { toast } from "sonner";
@@ -23,10 +24,10 @@ type Props = {
 export default function CampusChat({ open, onOpenChange, postId, postTitle, posterId, responderId, meId, otherName }: Props) {
   const [chatId, setChatId] = useState<string | null>(null);
   const [msgs, setMsgs] = useState<any[]>([]);
-  const [text, setText] = useState("");
+  const [text, setText, clearSent] = useDraft(`campus:${meId}:${postId}:${responderId}`);
   const [sending, setSending] = useState(false);
   const [loading, setLoading] = useState(true);
-  const endRef = useRef<HTMLDivElement>(null);
+
 
   useEffect(() => {
     if (!open) return;
@@ -45,7 +46,7 @@ export default function CampusChat({ open, onOpenChange, postId, postTitle, post
       if (cancelled || !data) { setLoading(false); return; }
       setChatId(data.id);
       const m = await db.from("campus_hub_messages").select("*").eq("chat_id", data.id).order("created_at", { ascending: true });
-      if (!cancelled) { setMsgs(m.data || []); setLoading(false); }
+      if (!cancelled) { setMsgs(prev=>[...(m.data||[]), ...prev.filter(x=>!m.data?.some((d:any)=>d.id===x.id))]); setLoading(false); }
     })();
     return () => { cancelled = true; };
   }, [open, postId, posterId, responderId]);
@@ -60,7 +61,7 @@ export default function CampusChat({ open, onOpenChange, postId, postTitle, post
     return () => { supabase.removeChannel(ch); };
   }, [open, chatId]);
 
-  useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs]);
+
 
   const send = async () => {
     const content = text.trim();
@@ -70,7 +71,7 @@ export default function CampusChat({ open, onOpenChange, postId, postTitle, post
     const { data, error } = await db.from("campus_hub_messages").insert({ chat_id: chatId, sender_id: meId, content }).select().single();
     setSending(false);
     if (error) { toast.error("Couldn't send, try again"); return; }
-    setText("");
+    clearSent();
     setMsgs((prev) => prev.some((x) => x.id === data.id) ? prev : [...prev, data]);
   };
 
@@ -81,10 +82,10 @@ export default function CampusChat({ open, onOpenChange, postId, postTitle, post
           <DrawerTitle className="font-serif text-xl">{otherName}</DrawerTitle>
           <p className="text-xs text-muted-foreground truncate">About: {postTitle}</p>
         </DrawerHeader>
-        <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2">
+        <ChatStream lastId={msgs[msgs.length-1]?.id} mine={msgs[msgs.length-1]?.sender_id===meId}>
           {loading ? (
             <div className="grid place-items-center h-full"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
-          ) : msgs.length === 0 ? (
+          ) : !chatId ? <p role="alert">Chat unavailable. Close and reopen to retry.</p> : msgs.length === 0 ? (
             <p className="text-center text-sm text-muted-foreground mt-10">Say hi 👋 and fix where to meet.</p>
           ) : msgs.map((m) => {
             const mine = m.sender_id === meId;
@@ -99,11 +100,10 @@ export default function CampusChat({ open, onOpenChange, postId, postTitle, post
               </div>
             );
           })}
-          <div ref={endRef} />
-        </div>
+          </ChatStream>
         <form onSubmit={(e) => { e.preventDefault(); send(); }} className="flex gap-2 border-t border-border/50 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-          <Input value={text} onChange={(e) => setText(e.target.value)} maxLength={500} placeholder="Message…" className="rounded-2xl text-base" disabled={!chatId} />
-          <Button type="submit" size="icon" className="rounded-2xl shrink-0" disabled={sending || !text.trim() || !chatId}>
+          <Composer value={text} update={setText} send={()=>send()} disabled={sending} />
+          <Button aria-label="Send message" type="submit" size="icon" className="rounded-2xl shrink-0" disabled={sending || !text.trim() || !chatId}>
             {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
           </Button>
         </form>

@@ -1,7 +1,8 @@
+import { ChatStream, Composer, useDraft } from "@/components/ChatTools";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
-import { Input } from "@/components/ui/input";
+
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { Loader2, Send, ShieldOff } from "lucide-react";
@@ -50,7 +51,7 @@ export default function MatchesPanel({ me, refreshKey, openWith }: { me: CrushPr
           <div className="no-scrollbar flex gap-3 overflow-x-auto pb-1">
             {fresh.map((m) => (
               <button key={m.user_id} onClick={() => setChat(m)} className="shrink-0 text-center">
-                <div className="relative h-20 w-16 overflow-hidden rounded-2xl ring-2 ring-[hsl(var(--mode-borrow))] ring-offset-2 ring-offset-background">
+                <div className="relative h-20 w-16 overflow-hidden rounded-2xl ring-2 ring-primary ring-offset-2 ring-offset-background">
                   {m.photos[0] ? <img src={m.photos[0]} alt="" className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center font-bold text-primary-foreground" style={{ background: `hsl(var(${VIBES[m.vibe_color]}))` }}>{initials(m.display_name)}</div>}
                 </div>
                 <p className="mt-1.5 w-16 truncate text-xs font-semibold">{m.display_name.split(" ")[0]}</p>
@@ -87,17 +88,17 @@ export default function MatchesPanel({ me, refreshKey, openWith }: { me: CrushPr
 
 function CrushChat({ me, other, onClose }: { me: CrushProfile; other: CrushProfile; onClose: () => void }) {
   const [msgs, setMsgs] = useState<any[]>([]);
-  const [text, setText] = useState("");
+  const [text, setText, clearSent] = useDraft(`connect:${me.user_id}:${other.user_id}`);
   const [sending, setSending] = useState(false);
   const [loading, setLoading] = useState(true);
-  const end = useRef<HTMLDivElement>(null);
+
 
   useEffect(() => {
     (async () => {
       const { data } = await db.from("crush_messages").select("*")
         .or(`and(sender_id.eq.${me.user_id},receiver_id.eq.${other.user_id}),and(sender_id.eq.${other.user_id},receiver_id.eq.${me.user_id})`)
         .order("created_at");
-      setMsgs(data || []); setLoading(false);
+      setMsgs(prev=>[...(data||[]),...prev.filter(m=>!data?.some((d:any)=>d.id===m.id))]); setLoading(false);
     })();
     const ch = supabase.channel(`crush-${[me.user_id, other.user_id].sort().join("-")}`)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "crush_messages", filter: `receiver_id=eq.${me.user_id}` }, (pl: any) => {
@@ -105,7 +106,7 @@ function CrushChat({ me, other, onClose }: { me: CrushProfile; other: CrushProfi
       }).subscribe();
     return () => { supabase.removeChannel(ch); };
   }, [me.user_id, other.user_id]);
-  useEffect(() => { end.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs]);
+
 
   const send = async (content = text.trim()) => {
     if (!content || sending) return;
@@ -114,11 +115,14 @@ function CrushChat({ me, other, onClose }: { me: CrushProfile; other: CrushProfi
     const { data, error } = await db.from("crush_messages").insert({ sender_id: me.user_id, receiver_id: other.user_id, content }).select().single();
     setSending(false);
     if (error) return toast.error("Couldn't send");
-    setText(""); setMsgs((p) => [...p, data]);
+    if(content===text.trim()) clearSent();
+    setMsgs((p) => [...p, data]);
   };
   const unmatch = async () => {
     if (!confirm(`Unmatch & block ${other.display_name}? They won't be able to message you.`)) return;
-    await db.from("crush_blocks").insert({ blocker_id: me.user_id, blocked_id: other.user_id, reason: "unmatched" });
+    const {error}=await db.from("crush_blocks").insert({ blocker_id: me.user_id, blocked_id: other.user_id, reason: "unmatched" });
+    if(error) return toast.error("Could not unmatch. Please try again.");
+    setText("");
     toast.success("Unmatched"); onClose();
   };
 
@@ -134,7 +138,7 @@ function CrushChat({ me, other, onClose }: { me: CrushProfile; other: CrushProfi
           </div>
           <button onClick={unmatch} className="flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-destructive"><ShieldOff className="h-4 w-4" />Unmatch</button>
         </DrawerHeader>
-        <div className="flex-1 space-y-2 overflow-y-auto px-4 py-3">
+        <ChatStream lastId={msgs[msgs.length-1]?.id} mine={msgs[msgs.length-1]?.sender_id===me.user_id}>
           {loading ? <div className="grid h-full place-items-center"><Loader2 className="h-5 w-5 animate-spin" /></div>
             : msgs.length === 0 ? (
               <div className="mt-6 text-center">
@@ -148,15 +152,14 @@ function CrushChat({ me, other, onClose }: { me: CrushProfile; other: CrushProfi
               const mine = m.sender_id === me.user_id;
               return (
                 <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
-                  <div className={`max-w-[78%] rounded-2xl px-3.5 py-2 text-sm ${mine ? "rounded-br-md bg-[hsl(var(--mode-borrow))] text-primary-foreground" : "rounded-bl-md bg-muted"}`}>{m.content}</div>
+                  <div className={`max-w-[78%] rounded-2xl px-3.5 py-2 text-sm ${mine ? "rounded-br-md bg-primary text-primary-foreground" : "rounded-bl-md bg-muted"}`}>{m.content}<time className="mt-1 block text-right text-xs opacity-90">{new Date(m.created_at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</time></div>
                 </div>
               );
             })}
-          <div ref={end} />
-        </div>
+          </ChatStream>
         <form onSubmit={(e) => { e.preventDefault(); send(); }} className="flex gap-2 border-t border-border/50 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-          <Input value={text} onChange={(e) => setText(e.target.value)} maxLength={500} placeholder="Message…" className="rounded-2xl" />
-          <Button type="submit" size="icon" className="shrink-0 rounded-2xl" disabled={sending || !text.trim()}>{sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}</Button>
+          <Composer value={text} update={setText} send={()=>send()} disabled={sending} />
+          <Button aria-label="Send message" type="submit" size="icon" className="shrink-0 rounded-2xl" disabled={sending || !text.trim()}>{sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}</Button>
         </form>
       </DrawerContent>
     </Drawer>

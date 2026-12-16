@@ -165,6 +165,7 @@ const MarketplacePage = () => {
     try { localStorage.setItem(storageKey, JSON.stringify(next)); }
     catch { toast({title:"Changes will only last until you leave this page."}); }
   };
+  function clearFilters() {setBudget("");setSearch("");setSelectedCategory(null);setSortBy("date");setSavedOnly(false)}
   const seeds = listings.filter(l=>saved.includes(l.id)).slice(0,20);
   const relevance = new Map(listings.map(l=>[l.id,saved.includes(l.id) ? -1 :
     Math.max(0,...seeds.map(seed=>similarity(l,seed)+Number(seed.category===l.category)))]));
@@ -175,8 +176,8 @@ const MarketplacePage = () => {
       if (selectedCategory === "free") { if (!l.is_free) return false; }
       else if (l.category !== selectedCategory) return false;
     }
-    if (search) {
-      const q = search.toLowerCase();
+    if (search.trim()) {
+      const q = search.trim().toLowerCase();
       return l.title.toLowerCase().includes(q) || (l.description || "").toLowerCase().includes(q);
     }
     return true;
@@ -259,7 +260,7 @@ const MarketplacePage = () => {
           <div className="flex flex-col sm:flex-row gap-2">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input placeholder="Search items..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9 rounded-xl h-9 text-xs" />
+              <Input type="search" aria-label="Search items" placeholder="Search items..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9 rounded-xl h-9 text-xs" />
             </div>
             <div className="flex flex-wrap gap-1.5">
               {(["date", "matches", "price_low", "price_high"] as const).map(s => (
@@ -274,7 +275,7 @@ const MarketplacePage = () => {
             <label className="flex items-center gap-2 text-sm font-semibold">Max ₹
               <Input inputMode="numeric" aria-label="Maximum price" placeholder="Any" className="w-28" value={budget} onChange={e=>setBudget(e.target.value.replace(/[^0-9]/g,"").slice(0,7))}/>
             </label>
-            <button className="p-2 text-sm font-bold text-primary" onClick={()=>{setBudget("");setSearch("");setSelectedCategory(null);setSortBy("date");setSavedOnly(false)}}>Clear filters</button>
+            <button className="p-2 text-sm font-bold text-primary" onClick={clearFilters}>Clear filters</button>
           </div>
           {sortBy==="matches" && <p className="text-sm text-muted-foreground">{savedOnly ? "Turn off Saved to discover similar items." : seeds.length ? "Similar titles and categories to your saved items appear first." : "Save an available listing to personalize this order."}</p>}
           <h2 aria-live="polite" className="text-xl">{savedOnly?"Saved listings":"Browse listings"}{!loading && !failed && " · "+filtered.length}</h2>
@@ -295,6 +296,7 @@ const MarketplacePage = () => {
               </div>
               <p className="text-sm font-medium">No items found</p>
               <p className="text-xs text-muted-foreground mt-1">{savedOnly ? "Tap a heart to save an available item." : "Try another category or list an item."}</p>
+              {(savedOnly || budget || search || selectedCategory) && <button className="mt-2 p-2 font-bold text-primary" onClick={clearFilters}>Show all items</button>}
             </div>
           ) : (
             <div className="grid gap-3 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
