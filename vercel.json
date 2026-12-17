@@ -1,4 +1,11 @@
 {
+  "redirects": [
+    {
+      "source": "/~oauth/initiate",
+      "destination": "https://niucampus.lovable.app/~oauth/initiate",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     { "source": "/(.*)", "destination": "/index.html" }
   ]
