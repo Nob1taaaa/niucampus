@@ -43,6 +43,13 @@
       "when": 1797396315881,
       "tag": "0005_restrict_guest_reads_on_shared_posts",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797527989817,
+      "tag": "0006_add_registered_profile_read_guard",
+      "breakpoints": true
     }
   ]
 }
